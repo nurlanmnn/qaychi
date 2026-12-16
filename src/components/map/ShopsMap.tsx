@@ -16,6 +16,10 @@ export function ShopsMap({ t, shops, me }: { t: Dict; shops: MapShop[]; me: { la
   const markers = useRef(new Map<string, Marker>());
   const [selected, setSelected] = useState<string | null>(null);
   const shop = shops.find((s) => s.slug === selected) ?? null;
+  // `t` is a new object after every server refresh (each search). Rebuild the map only
+  // when its words really change (a language switch), not on every search.
+  const mapWords = JSON.stringify(t.map);
+  const fitted = useRef("");
 
   useEffect(() => {
     let cancelled = false;
@@ -32,18 +36,21 @@ export function ShopsMap({ t, shops, me }: { t: Dict; shops: MapShop[]; me: { la
         attributionControl: { compact: true },
         dragRotate: false,
         pitchWithRotate: false,
-        locale: mapLocale(t.map),
+        locale: mapLocale(JSON.parse(mapWords)),
       });
       m.touchZoomRotate.disableRotation();
       m.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
       m.on("click", () => setSelected(null));
       setMap(m);
     });
+    const all = markers.current;
     return () => {
       cancelled = true;
       m?.remove();
+      all.clear();
+      fitted.current = "";
     };
-  }, [t]);
+  }, [mapWords]);
 
   // Pins follow the search results.
   useEffect(() => {
@@ -72,13 +79,16 @@ export function ShopsMap({ t, shops, me }: { t: Dict; shops: MapShop[]; me: { la
       el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && pick(e));
       all.set(s.slug, new lib.Marker({ element: el, anchor: "bottom" }).setLngLat([s.lng, s.lat]).addTo(map));
     }
-    if (me) return; // "Near me" decides the view
-    if (shops.length === 1) map.easeTo({ center: [shops[0].lng, shops[0].lat], zoom: 15 });
-    else if (shops.length > 1) {
-      const b = new lib.LngLatBounds();
-      shops.forEach((s) => b.extend([s.lng, s.lat]));
-      map.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 });
-    }
+    // Fit to the results whenever they change (a search, a city), keeping the visitor in view.
+    const key = shops.map((s) => s.slug).join(",");
+    if (key === fitted.current || shops.length === 0) return;
+    const first = !fitted.current;
+    fitted.current = key;
+    if (first && me) return; // the "you are here" effect centres on the visitor
+    const b = new lib.LngLatBounds();
+    shops.forEach((s) => b.extend([s.lng, s.lat]));
+    if (me) b.extend([me.lng, me.lat]);
+    map.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 });
   }, [map, shops, me]);
 
   // Highlight the chosen pin.
@@ -86,19 +96,20 @@ export function ShopsMap({ t, shops, me }: { t: Dict; shops: MapShop[]; me: { la
     for (const [slug, mk] of markers.current) mk.getElement().classList.toggle("is-selected", slug === selected);
   }, [selected, shops]);
 
+  const youLabel = t.home.you;
   // Show "you are here" and centre on it.
   useEffect(() => {
     const lib = ml.current;
     if (!map || !lib || !me) return;
     const el = document.createElement("div");
     el.className = "map-me";
-    el.setAttribute("aria-label", t.home.you);
+    el.setAttribute("aria-label", youLabel);
     const you = new lib.Marker({ element: el }).setLngLat([me.lng, me.lat]).addTo(map);
     map.flyTo({ center: [me.lng, me.lat], zoom: 13, duration: 900 });
     return () => {
       you.remove();
     };
-  }, [map, me, t]);
+  }, [map, me, youLabel]);
 
   return (
     <div className="map-frame aspect-[4/5] w-full sm:aspect-auto sm:h-[560px]">
