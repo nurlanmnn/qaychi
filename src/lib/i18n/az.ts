@@ -18,6 +18,7 @@ const az = {
     allCities: "Bütün şəhərlər",
     results: "Bərbərxanalar",
     empty: "Hələ bərbərxana yoxdur. İlk siz olun!",
+    noMatch: "Axtarışa uyğun bərbərxana tapılmadı.",
     ownerCta: "Bərbərxananız var? Pulsuz qoşulun",
     ownerCtaText: "Onlayn növbə, cədvəl və müştəri bazası. Təsdiq gözləmədən, bir neçə dəqiqəyə.",
     startFree: "Pulsuz başla",
