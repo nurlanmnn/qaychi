@@ -19,8 +19,22 @@
     {
       "idx": 2,
       "version": "7",
-      "when": 1797459365168,
-      "tag": "0002_shop_location",
+      "when": 1797457749265,
+      "tag": "0002_work_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797461964126,
+      "tag": "0003_home_visits",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797462007540,
+      "tag": "0004_shop_location",
       "breakpoints": true
     }
   ]

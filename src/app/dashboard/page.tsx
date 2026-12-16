@@ -8,6 +8,7 @@ import { fmt, formatDay } from "@/lib/i18n/format";
 import { addDays, bakuHhmm, bakuToUtc, bakuToday, isValidDate, weekdayOf } from "@/lib/time";
 import { formatAzPhone } from "@/lib/phone";
 import { formatAzn } from "@/lib/money";
+import { regionName } from "@/lib/regions";
 import { expireUnpaid } from "@/lib/booking";
 import { createShopAction, setAppointmentStatusAction } from "./actions";
 import { ShopForm } from "./ShopForm";
@@ -122,11 +123,25 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                   {flagged.has(a.customerPhone) && <div className="text-sm font-medium text-bad">{t.dash.flagged}</div>}
                 </div>
                 <div className="col-start-2 text-[15px] lg:col-start-auto">
-                  <div>{serviceName}, {formatAzn(a.price)}</div>
+                  <div>{serviceName}, {formatAzn(a.price + a.homeVisitFee)}</div>
                   <div className="text-muted">
                     {barberName}
                     {a.depositAmount > 0 && `, ${t.pay.title.toLocaleLowerCase(locale)} ${formatAzn(a.depositAmount)}${a.depositPaidAt ? "" : " …"}`}
                   </div>
+                  {a.atHome && (
+                    <div className="mt-2">
+                      <span className="font-medium text-accent">{t.dash.homeVisit}</span>
+                      <span className="block break-words">{a.homeAddress}</span>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.homeAddress}, ${regionName(shop.city, "az")}, Azərbaycan`)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="link text-sm"
+                      >
+                        {t.dash.openMap}
+                      </a>
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:justify-end">
                   {a.status === "booked" ? (

@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizeAzPhone, formatAzPhone } from "../src/lib/phone";
-import { freeStarts, depositFor } from "../src/lib/slots";
+import { freeStarts, freeHomeStarts, busyInterval, depositFor } from "../src/lib/slots";
 import { bakuToUtc, utcToBaku, weekdayOf, addDays } from "../src/lib/time";
 import { parseAzn, formatAzn } from "../src/lib/money";
 import { REGIONS } from "../src/lib/regions";
+import { isJpeg, isPhotoFile, newPhotoKey, fullFile, thumbFile, clampSide } from "../src/lib/photos";
 
 test("normalizes Azerbaijani mobile numbers", () => {
   assert.equal(normalizeAzPhone("050 123 45 67"), "+994501234567");
@@ -23,6 +24,19 @@ test("free start times respect hours, step and bookings", () => {
   assert.deepEqual(freeStarts(hours, 30, 15, [], 650), [660, 675, 690]);
   assert.deepEqual(freeStarts({ ...hours, closed: true }, 30, 15, []), []);
   assert.deepEqual(freeStarts(undefined, 30, 15, []), []);
+});
+
+test("home visits keep travel time free on both sides", () => {
+  const hours = { openMin: 600, closeMin: 780, closed: false }; // 10:00-13:00
+  // 60 min service + 30 min each way: the barber leaves at 10:00 at the earliest and is back by 13:00.
+  assert.deepEqual(freeHomeStarts(hours, 60, 30, [], 30), [630, 660, 690]);
+  // A shop booking 12:00-12:30 leaves only the 10:30 visit (back at 12:00).
+  assert.deepEqual(freeHomeStarts(hours, 60, 30, [{ start: 720, end: 750 }], 30), [630]);
+  // A home visit at 11:00-11:30 also blocks 10:30-12:00 for shop bookings.
+  const busy = [busyInterval(660, 690, true, 30)];
+  assert.deepEqual(busy, [{ start: 630, end: 720 }]);
+  assert.deepEqual(freeStarts(hours, 30, 30, busy), [600, 720, 750]);
+  assert.deepEqual(busyInterval(660, 690, false, 30), { start: 660, end: 690 });
 });
 
 test("deposit rules", () => {
@@ -54,6 +68,23 @@ test("regions have unique slugs", () => {
   const slugs = REGIONS.map((r) => r.slug);
   assert.equal(new Set(slugs).size, slugs.length);
   assert.ok(slugs.includes("baku") && slugs.includes("ganja") && slugs.includes("nakhchivan"));
+});
+
+test("work photo keys and files", () => {
+  const key = newPhotoKey(12, "0123456789abcdef0123456789abcdef");
+  assert.equal(key, "shops/12/0123456789abcdef0123456789abcdef");
+  assert.ok(isPhotoFile(fullFile(key)));
+  assert.ok(isPhotoFile(thumbFile(key)));
+  assert.ok(!isPhotoFile("shops/12/../../etc/passwd"));
+  assert.ok(!isPhotoFile("shops/12/abc.jpg")); // too short to be ours
+  assert.ok(!isPhotoFile(`${key}.png`));
+  assert.throws(() => newPhotoKey(0, "0123456789abcdef"));
+  assert.throws(() => newPhotoKey(1, "../x"));
+  assert.ok(isJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0])));
+  assert.ok(!isJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47])));
+  assert.equal(clampSide("800"), 800);
+  assert.equal(clampSide(99999), 1600);
+  assert.equal(clampSide("nope"), 1);
 });
 
 import { parseLatLng, directionsUrl, inAzerbaijan, distanceKm } from "../src/lib/geo";

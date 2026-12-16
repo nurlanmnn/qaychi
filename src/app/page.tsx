@@ -52,6 +52,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               place: `${regionName(shop.city, locale)}${shop.address ? `, ${shop.address}` : ""}`,
               lat: shop.lat,
               lng: shop.lng,
+              homeVisits: shop.homeVisits,
               price: minPrice != null ? fmt(t.home.from, { price: formatAzn(minPrice) }) : null,
             }))}
           />

@@ -8,7 +8,7 @@ import { fmt } from "@/lib/i18n/format";
 import { distanceKm, inAzerbaijan } from "@/lib/geo";
 import { ShopsMap } from "./map/ShopsMap";
 
-export type ResultShop = { id: number; slug: string; name: string; place: string; lat: number | null; lng: number | null; price: string | null };
+export type ResultShop = { id: number; slug: string; name: string; place: string; lat: number | null; lng: number | null; price: string | null; homeVisits: boolean };
 type Me = { lat: number; lng: number };
 
 // The chosen view lasts for the visit, so "back" from a shop returns to the map.
@@ -132,6 +132,7 @@ export function ShopResults({ t, locale, shops, emptyText }: { t: Dict; locale: 
                     {s.km != null && <span className="text-muted">{label(s.km)}</span>}
                   </span>
                 )}
+                {s.homeVisits && <span className="mt-1 block text-[15px] text-muted">{t.shop.homeVisits}</span>}
               </Link>
             </li>
           ))}

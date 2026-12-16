@@ -7,12 +7,14 @@ import { getI18n } from "@/lib/i18n/server";
 import { regionName } from "@/lib/regions";
 import { formatAzn } from "@/lib/money";
 import { formatAzPhone } from "@/lib/phone";
+import { fmt } from "@/lib/i18n/format";
 import { minutesToHhmm, bakuToday, weekdayOf } from "@/lib/time";
 import { currentPhone } from "@/lib/session";
+import { listPhotos } from "@/lib/photo-query";
 import { BookingWidget } from "./BookingWidget";
+import { WorkGallery } from "./WorkGallery";
 import { ShopMap } from "@/components/map/ShopMap";
 import { directionsUrl, type DirectionsApp } from "@/lib/geo";
-import { fmt } from "@/lib/i18n/format";
 
 const APPS: { id: DirectionsApp; name: string }[] = [
   { id: "google", name: "Google Maps" },
@@ -35,17 +37,22 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
   if (!shop) notFound();
   const { locale, t } = await getI18n();
 
-  const [services, barbers, hours, phone] = await Promise.all([
+  const [services, barbers, hours, phone, allPhotos] = await Promise.all([
     db.select().from(schema.services).where(and(eq(schema.services.shopId, shop.id), eq(schema.services.active, true))).orderBy(asc(schema.services.price)),
-    db.select({ id: schema.barbers.id, name: schema.barbers.name }).from(schema.barbers).where(and(eq(schema.barbers.shopId, shop.id), eq(schema.barbers.active, true))).orderBy(asc(schema.barbers.id)),
+    db.select({ id: schema.barbers.id, name: schema.barbers.name, homeVisits: schema.barbers.homeVisits }).from(schema.barbers).where(and(eq(schema.barbers.shopId, shop.id), eq(schema.barbers.active, true))).orderBy(asc(schema.barbers.id)),
     db.select().from(schema.workingHours).where(eq(schema.workingHours.shopId, shop.id)).orderBy(asc(schema.workingHours.weekday)),
     currentPhone(),
+    listPhotos(shop.id),
   ]);
+  // Hide the work of barbers who no longer take bookings here.
+  const photos = allPhotos.filter((p) => p.barberId === null || barbers.some((b) => b.id === p.barberId));
 
   const todayHours = hours.find((x) => x.weekday === weekdayOf(bakuToday()));
 
   const open = todayHours && !todayHours.closed;
   const bookable = services.length > 0 && barbers.length > 0;
+  // Home visits show only when the shop offers them and at least one barber goes.
+  const homeVisits = shop.homeVisits && barbers.some((b) => b.homeVisits);
   const place = `${regionName(shop.city, locale)}${shop.address ? `, ${shop.address}` : ""}`;
   const pinned = shop.lat != null && shop.lng != null;
 
@@ -69,6 +76,15 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
           </span>
           {shop.phone && <a href={`tel:${shop.phone}`} className="link">{formatAzPhone(shop.phone)}</a>}
         </p>
+        {homeVisits && (
+          <div className="mt-6 max-w-prose border-l-2 border-accent pl-4">
+            <p className="font-medium">{t.shop.homeVisits}</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted">
+              {fmt(t.shop.homeVisitsText, { fee: formatAzn(shop.homeVisitFee) })}
+              {shop.homeVisitArea && <span className="block">{fmt(t.shop.homeArea, { area: shop.homeVisitArea })}</span>}
+            </p>
+          </div>
+        )}
         {shop.description && <p className="mt-6 max-w-prose whitespace-pre-line text-[17px] leading-relaxed">{shop.description}</p>}
       </header>
 
@@ -78,6 +94,7 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
             t={t}
             locale={locale}
             shop={{ id: shop.id, name: shop.name }}
+            home={homeVisits ? { fee: shop.homeVisitFee, area: shop.homeVisitArea } : null}
             services={services.map((s) => ({ id: s.id, name: s.name, durationMin: s.durationMin, price: s.price }))}
             barbers={barbers}
             closedWeekdays={t.weekdays.map((_, i) => i).filter((i) => { const h = hours.find((x) => x.weekday === i); return !h || h.closed; })}
@@ -107,6 +124,8 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
       </div>
 
       <div className="space-y-12">
+        {photos.length > 0 && <WorkGallery t={t} shopName={shop.name} photos={photos} barbers={barbers} />}
+
         {barbers.length > 0 && (
           <section>
             <h2 className="section-title">{t.shop.barbers}</h2>
