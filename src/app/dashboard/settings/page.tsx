@@ -35,6 +35,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
             description: shop.description,
             depositMode: shop.depositMode,
             depositValue: shop.depositMode === "fixed" ? String(shop.depositValue / 100) : shop.depositMode === "percent" ? String(shop.depositValue) : "",
+            homeVisits: shop.homeVisits,
+            homeVisitFee: shop.homeVisitFee ? String(shop.homeVisitFee / 100) : "",
+            homeVisitTravelMin: shop.homeVisitTravelMin,
+            homeVisitArea: shop.homeVisitArea,
           }}
         />
       </div>

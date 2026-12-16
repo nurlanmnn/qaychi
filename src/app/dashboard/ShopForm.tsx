@@ -16,7 +16,13 @@ type Values = {
   description: string;
   depositMode: "off" | "fixed" | "percent" | "full";
   depositValue: string;
+  homeVisits: boolean;
+  homeVisitFee: string;
+  homeVisitTravelMin: number;
+  homeVisitArea: string;
 };
+
+const TRAVEL_OPTIONS = [15, 30, 45, 60, 90];
 
 /** Create form (no deposit fields) and settings form (with deposit rule). */
 export function ShopForm({
@@ -41,6 +47,7 @@ export function ShopForm({
   const [state, formAction, pending] = useActionState(action, undefined);
   const [mode, setMode] = useState(initial?.depositMode ?? "off");
   const [team, setTeam] = useState<"solo" | "team">("solo");
+  const [home, setHome] = useState(initial?.homeVisits ?? false);
   const errorText =
     state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error ? t.errors.badInput : null;
 
@@ -128,6 +135,45 @@ export function ShopForm({
               <label className="label" htmlFor="depositValue">{t.dash.depositValue}</label>
               <input id="depositValue" name="depositValue" className="input max-w-56" inputMode="decimal" defaultValue={initial?.depositValue} required />
               <p className="mt-2 text-sm leading-relaxed text-muted">{t.dash.depositHint}</p>
+            </div>
+          )}
+        </fieldset>
+      )}
+
+      {withDeposit && (
+        <fieldset className="border-t border-line pt-8">
+          <legend className="sr-only">{t.dash.homeTitle}</legend>
+          <p aria-hidden className="section-title">{t.dash.homeTitle}</p>
+          <p className="mb-5 mt-2 max-w-prose text-[15px] leading-relaxed text-muted">{t.dash.homeText}</p>
+          <label
+            className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent sm:max-w-sm ${home ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
+          >
+            <input type="checkbox" name="homeVisits" checked={home} onChange={(e) => setHome(e.target.checked)} className="h-4 w-4 accent-accent" />
+            {t.dash.homeOn}
+          </label>
+          {home && (
+            <div className="unveil mt-6 space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="homeVisitFee">{t.dash.homeFee}</label>
+                  <input id="homeVisitFee" name="homeVisitFee" className="input" inputMode="decimal" defaultValue={initial?.homeVisitFee} required />
+                </div>
+                <div>
+                  <label className="label" htmlFor="homeVisitTravelMin">{t.dash.homeTravel}</label>
+                  <select id="homeVisitTravelMin" name="homeVisitTravelMin" className="input" defaultValue={initial?.homeVisitTravelMin ?? 30}>
+                    {TRAVEL_OPTIONS.map((m) => (
+                      <option key={m} value={m}>{m} {t.common.minutes}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <p className="-mt-3 max-w-prose text-sm leading-relaxed text-muted">{t.dash.homeTravelHint}</p>
+              <div>
+                <label className="label" htmlFor="homeVisitArea">
+                  {t.dash.homeArea} <span className="font-normal text-muted">({t.common.optional})</span>
+                </label>
+                <input id="homeVisitArea" name="homeVisitArea" className="input" defaultValue={initial?.homeVisitArea} maxLength={160} placeholder={t.dash.homeAreaPlaceholder} />
+              </div>
             </div>
           )}
         </fieldset>

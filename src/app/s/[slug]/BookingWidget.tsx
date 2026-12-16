@@ -12,7 +12,7 @@ import type { Dict } from "@/lib/i18n/az";
 import type { Locale } from "@/lib/i18n/config";
 
 type Service = { id: number; name: string; durationMin: number; price: number };
-type Barber = { id: number; name: string };
+type Barber = { id: number; name: string; homeVisits: boolean };
 
 const DAYS_SHOWN = 14;
 
@@ -22,14 +22,18 @@ export function BookingWidget(props: {
   t: Dict;
   locale: Locale;
   shop: { id: number; name: string };
+  /** Set when the shop offers home visits: the fee in qəpik and where they go. */
+  home: { fee: number; area: string } | null;
   services: Service[];
   barbers: Barber[];
   closedWeekdays: number[];
   today: string;
   loggedIn: boolean;
 }) {
-  const { t, locale, shop, services, barbers, closedWeekdays, today } = props;
+  const { t, locale, shop, home, services, closedWeekdays, today } = props;
   const router = useRouter();
+  const [atHome, setAtHome] = useState(false);
+  const barbers = atHome ? props.barbers.filter((b) => b.homeVisits) : props.barbers;
   const [serviceId, setServiceId] = useState<number | null>(services.length === 1 ? services[0].id : null);
   const [barberId, setBarberId] = useState<number | null | undefined>(barbers.length === 1 ? barbers[0].id : undefined);
   const days = useMemo(
@@ -37,13 +41,14 @@ export function BookingWidget(props: {
     [today, closedWeekdays],
   );
   const [date, setDate] = useState(days[0] ?? today);
-  const slotKey = `${serviceId}|${barberId}|${date}`;
+  const slotKey = `${atHome}|${serviceId}|${barberId}|${date}`;
   const [loaded, setLoaded] = useState<{ key: string; slots: number[] } | null>(null);
   const slots = loaded?.key === slotKey ? loaded.slots : null;
   const [picked, setPicked] = useState<{ key: string; min: number } | null>(null);
   const startMin = picked?.key === slotKey ? picked.min : null;
   const setStartMin = (min: number | null) => setPicked(min == null ? null : { key: slotKey, min });
   const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
   const [loggedIn, setLoggedIn] = useState(props.loggedIn);
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<{ depositAmount: number; payUrl?: string } | null>(null);
@@ -58,6 +63,14 @@ export function BookingWidget(props: {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
   }, [goal]);
+  const pickPlace = (home: boolean) => {
+    if (home === atHome) return;
+    setAtHome(home);
+    // Keep the chosen barber only if they also work in the new place.
+    const next = home ? props.barbers.filter((b) => b.homeVisits) : props.barbers;
+    if (next.length === 1) setBarberId(next[0].id);
+    else if (barberId != null && !next.some((b) => b.id === barberId)) setBarberId(undefined);
+  };
   const pickService = (id: number) => {
     setServiceId(id);
     setGoal({ step: barberId === undefined ? "barber" : "date" });
@@ -80,23 +93,24 @@ export function BookingWidget(props: {
   useEffect(() => {
     if (!serviceId || barberId === undefined) return;
     let cancelled = false;
-    const key = `${serviceId}|${barberId}|${date}`;
-    getSlotsAction({ shopId: shop.id, serviceId, barberId, date }).then((s) => !cancelled && setLoaded({ key, slots: s }));
+    const key = `${atHome}|${serviceId}|${barberId}|${date}`;
+    getSlotsAction({ shopId: shop.id, serviceId, barberId, date, atHome }).then((s) => !cancelled && setLoaded({ key, slots: s }));
     return () => {
       cancelled = true;
     };
-  }, [shop.id, serviceId, barberId, date]);
+  }, [shop.id, serviceId, barberId, date, atHome]);
 
   const book = () =>
     start(async () => {
       if (!serviceId || startMin == null || barberId === undefined) return;
       setError(undefined);
-      const res = await bookAction({ shopId: shop.id, serviceId, barberId, date, startMin, name });
+      if (atHome && address.trim().length < 5) return setError(t.booking.addressShort);
+      const res = await bookAction({ shopId: shop.id, serviceId, barberId, date, startMin, name, atHome, address: atHome ? address : undefined });
       if (!res.ok) {
         if (res.error === "login") return setLoggedIn(false);
         if (res.error === "slotTaken") {
           setStartMin(null);
-          setLoaded({ key: slotKey, slots: await getSlotsAction({ shopId: shop.id, serviceId, barberId, date }) });
+          setLoaded({ key: slotKey, slots: await getSlotsAction({ shopId: shop.id, serviceId, barberId, date, atHome }) });
         }
         return setError(res.error === "slotTaken" ? t.booking.slotTaken : t.common.error);
       }
@@ -105,7 +119,12 @@ export function BookingWidget(props: {
     });
 
   if (done) {
-    const when = fmt(t.booking.confirmedText, { shop: shop.name, date: formatDay(date, locale), time: minutesToHhmm(startMin ?? 0) });
+    const when = fmt(atHome ? t.booking.confirmedHome : t.booking.confirmedText, {
+      shop: shop.name,
+      date: formatDay(date, locale),
+      time: minutesToHhmm(startMin ?? 0),
+      address: address.trim(),
+    });
     return (
       <div ref={showResult} className="panel unveil p-6 sm:p-8" role="status">
         {done.payUrl ? (
@@ -128,7 +147,8 @@ export function BookingWidget(props: {
 
   const barberName = barbers.find((b) => b.id === barberId)?.name;
   const say = t.booking.sentence;
-  const confirmLabel = service ? `${t.booking.confirm}, ${formatAzn(service.price)}` : t.booking.confirm;
+  const fee = atHome && home ? home.fee : 0;
+  const confirmLabel = service ? `${t.booking.confirm}, ${formatAzn(service.price + fee)}` : t.booking.confirm;
 
   return (
     <section ref={root} className="space-y-9 border-t border-line pt-8 lg:rounded-3xl lg:border lg:p-8" aria-label={t.shop.book}>
@@ -139,6 +159,7 @@ export function BookingWidget(props: {
         ) : (
           <>
             <Said key={`s${serviceId}`} text={service.name} />
+            {atHome && <Said key="home" text={say.home} plain />}
             {barberId !== undefined && (
               <>
                 <Said key={`b${barberId}`} text={barberName ?? say.anyBarber} template={barberName ? say.barber : undefined} plain={!barberName} />
@@ -149,6 +170,27 @@ export function BookingWidget(props: {
           </>
         )}
       </h2>
+
+      {home && (
+        <Step title={t.booking.where}>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t.booking.where}>
+            {[false, true].map((h) => (
+              <button
+                key={String(h)}
+                type="button"
+                role="radio"
+                aria-checked={atHome === h}
+                onClick={() => pickPlace(h)}
+                className={`press flex min-h-13 flex-col items-start justify-center rounded-xl border px-4 py-3 text-left text-[15px] ${atHome === h ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
+              >
+                <span className="font-medium">{h ? t.booking.atHome : t.booking.atShop}</span>
+                {h && <span className="text-sm text-muted">+{formatAzn(home.fee)}</span>}
+              </button>
+            ))}
+          </div>
+          {atHome && home.area && <p className="unveil mt-3 text-sm leading-relaxed text-muted">{fmt(t.shop.homeArea, { area: home.area })}</p>}
+        </Step>
+      )}
 
       <Step title={t.booking.chooseService}>
         <div className="border-t border-line" role="radiogroup" aria-label={t.booking.chooseService}>
@@ -182,6 +224,7 @@ export function BookingWidget(props: {
 
       {service && (
         <Step id="barber" title={t.booking.chooseBarber}>
+          {atHome && props.barbers.length > barbers.length && <p className="mb-3 text-sm text-muted">{t.booking.homeBarbersOnly}</p>}
           <div className="flex flex-wrap gap-2">
             {barbers.length > 1 && (
               <button type="button" onClick={() => pickBarber(null)} aria-pressed={barberId === null} className={`chip ${barberId === null ? "chip-on" : ""}`}>
@@ -248,6 +291,28 @@ export function BookingWidget(props: {
             {t.booking.yourName} <span className="font-normal text-muted">({t.common.optional})</span>
           </label>
           <input id="bname" className="input mb-5" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+          {atHome && (
+            <div className="mb-5">
+              <label className="label" htmlFor="baddress">{t.booking.address}</label>
+              <textarea
+                id="baddress"
+                className="input"
+                rows={2}
+                autoComplete="street-address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                maxLength={200}
+                required
+              />
+              <p className="mt-2 text-sm leading-relaxed text-muted">{t.booking.addressHint}</p>
+              {service && home && (
+                <dl className="mt-4 space-y-1 text-[15px]">
+                  <div className="flex justify-between gap-4"><dt className="text-muted">{service.name}</dt><dd className="tabular-nums">{formatAzn(service.price)}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted">{t.booking.homeFee}</dt><dd className="tabular-nums">{formatAzn(home.fee)}</dd></div>
+                </dl>
+              )}
+            </div>
+          )}
           {loggedIn ? (
             <button type="button" className="btn w-full" onClick={book} disabled={pending}>{confirmLabel}</button>
           ) : (

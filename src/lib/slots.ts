@@ -25,6 +25,27 @@ export function freeStarts(
   return out;
 }
 
+/**
+ * Start times for a home visit. The barber needs `travelMin` to get there and
+ * `travelMin` to get back, and both must fit inside opening hours and between
+ * other bookings. The returned times are when the barber arrives.
+ */
+export function freeHomeStarts(
+  hours: DayHours,
+  durationMin: number,
+  stepMin: number,
+  busy: Interval[],
+  travelMin: number,
+  notBeforeMin = 0,
+): number[] {
+  return freeStarts(hours, durationMin + 2 * travelMin, stepMin, busy, notBeforeMin).map((s) => s + travelMin);
+}
+
+/** A booking's busy time: home visits also block the travel there and back. */
+export function busyInterval(start: number, end: number, atHome: boolean, travelMin: number): Interval {
+  return atHome ? { start: start - travelMin, end: end + travelMin } : { start, end };
+}
+
 export type DepositMode = "off" | "fixed" | "percent" | "full";
 
 /** Deposit in qəpik that a flagged customer must pay for a service of `price` qəpik. */

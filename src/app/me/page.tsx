@@ -4,7 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { currentPhone } from "@/lib/session";
 import { getI18n } from "@/lib/i18n/server";
-import { formatDay } from "@/lib/i18n/format";
+import { fmt, formatDay } from "@/lib/i18n/format";
 import { bakuHhmm, utcToBaku } from "@/lib/time";
 import { formatAzn } from "@/lib/money";
 import { expireUnpaid } from "@/lib/booking";
@@ -38,7 +38,8 @@ export default async function MyBookingsPage() {
       </div>
       <div className="min-w-0">
         <Link href={`/s/${r.shopSlug}`} className="font-medium transition-colors duration-300 hover:text-accent">{r.shopName}</Link>
-        <div className="mt-1 text-[15px] text-muted">{r.serviceName}, {r.barberName}, {formatAzn(r.a.price)}</div>
+        <div className="mt-1 text-[15px] text-muted">{r.serviceName}, {r.barberName}, {formatAzn(r.a.price + r.a.homeVisitFee)}</div>
+        {r.a.atHome && <div className="mt-1 break-words text-[15px] text-muted">{fmt(t.me.atHome, { address: r.a.homeAddress })}</div>}
         <StatusText status={r.a.status} label={t.status[r.a.status]} />
       </div>
       <div className="flex flex-wrap gap-2 sm:justify-end">

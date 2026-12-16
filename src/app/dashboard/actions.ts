@@ -107,9 +107,33 @@ export async function updateShopAction(_: ShopFormState, fd: FormData): Promise<
     value = p;
   }
 
+  const homeVisits = fd.get("homeVisits") === "on";
+  let homeVisitFee = shop.homeVisitFee;
+  let homeVisitTravelMin = shop.homeVisitTravelMin;
+  if (homeVisits) {
+    const fee = parseAzn(str(fd, "homeVisitFee"));
+    const travel = Number(str(fd, "homeVisitTravelMin"));
+    if (fee == null || fee < 0 || !Number.isInteger(travel) || travel < 0 || travel > 180) return { error: "badInput" };
+    homeVisitFee = fee;
+    homeVisitTravelMin = travel;
+  }
+  const homeVisitArea = homeVisits ? str(fd, "homeVisitArea").slice(0, 160) : shop.homeVisitArea;
+
   await db
     .update(schema.shops)
-    .set({ name, city, address: str(fd, "address").slice(0, 160), phone: contact || shop.ownerPhone, description: str(fd, "description").slice(0, 1000), depositMode: mode.data, depositValue: value })
+    .set({
+      name,
+      city,
+      address: str(fd, "address").slice(0, 160),
+      phone: contact || shop.ownerPhone,
+      description: str(fd, "description").slice(0, 1000),
+      depositMode: mode.data,
+      depositValue: value,
+      homeVisits,
+      homeVisitFee,
+      homeVisitTravelMin,
+      homeVisitArea,
+    })
     .where(eq(schema.shops.id, shop.id));
   done("/dashboard/settings?saved=1");
 }
@@ -175,6 +199,17 @@ export async function toggleBarberAction(fd: FormData) {
   await db
     .update(schema.barbers)
     .set({ active: sql`not ${schema.barbers.active}` })
+    .where(and(eq(schema.barbers.id, id), eq(schema.barbers.shopId, shop.id)));
+  done("/dashboard/barbers");
+}
+
+/** Whether this barber takes home visits (only matters when the shop offers them). */
+export async function toggleBarberHomeAction(fd: FormData) {
+  const { shop } = await requireOwner();
+  const id = Number(fd.get("id"));
+  await db
+    .update(schema.barbers)
+    .set({ homeVisits: sql`not ${schema.barbers.homeVisits}` })
     .where(and(eq(schema.barbers.id, id), eq(schema.barbers.shopId, shop.id)));
   done("/dashboard/barbers");
 }
