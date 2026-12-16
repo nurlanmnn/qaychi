@@ -22,13 +22,22 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
             tabs={[
               { href: "/dashboard", label: t.dash.tabs.appointments },
               { href: "/dashboard/barbers", label: t.dash.tabs.barbers },
+              { href: "/dashboard/photos", label: t.dash.tabs.photos },
               { href: "/dashboard/services", label: t.dash.tabs.services },
               { href: "/dashboard/hours", label: t.dash.tabs.hours },
               { href: "/dashboard/settings", label: t.dash.tabs.settings },
             ]}
           />
         ) : (
-          <p className="note mt-6 bg-wash text-muted">{t.dash.barberView}</p>
+          <>
+            <p className="note mt-6 bg-wash text-muted">{t.dash.barberView}</p>
+            <DashTabs
+              tabs={[
+                { href: "/dashboard", label: t.dash.tabs.appointments },
+                { href: "/dashboard/photos", label: t.dash.tabs.photos },
+              ]}
+            />
+          </>
         )}
       </div>
       {children}

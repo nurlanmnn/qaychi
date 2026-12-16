@@ -1,15 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { fold } from "@/lib/fold";
 
 export type CityOption = { value: string; label: string; /** Names in every language, so any spelling finds it. */ search: string };
-
-const FOLD: Record<string, string> = { ə: "e", ı: "i", ö: "o", ü: "u", ş: "s", ç: "c", ğ: "g", ё: "е" };
-
-/** "Şəki" and "seki" compare equal, for people typing without Azerbaijani letters. */
-function fold(s: string) {
-  return s.replace(/[İI]/g, "i").toLowerCase().replace(/[əıöüşçğё]/g, (c) => FOLD[c]);
-}
 
 /** City picker: a button that opens a searchable list. Submits its value under `name`. */
 export function CitySelect({
@@ -17,6 +11,7 @@ export function CitySelect({
   name,
   options,
   defaultValue,
+  onChange,
   label,
   searchLabel,
   emptyText,
@@ -26,6 +21,7 @@ export function CitySelect({
   name: string;
   options: CityOption[];
   defaultValue: string;
+  onChange?: (value: string) => void;
   label: string;
   searchLabel: string;
   emptyText: string;
@@ -58,6 +54,7 @@ export function CitySelect({
     if (!o) return;
     setValue(o.value);
     close();
+    if (o.value !== value) onChange?.(o.value);
   };
 
   useEffect(() => {

@@ -10,7 +10,9 @@ import { formatAzPhone } from "@/lib/phone";
 import { fmt } from "@/lib/i18n/format";
 import { minutesToHhmm, bakuToday, weekdayOf } from "@/lib/time";
 import { currentPhone } from "@/lib/session";
+import { listPhotos } from "@/lib/photo-query";
 import { BookingWidget } from "./BookingWidget";
+import { WorkGallery } from "./WorkGallery";
 
 async function loadShop(slug: string) {
   const [shop] = await db.select().from(schema.shops).where(eq(schema.shops.slug, slug));
@@ -27,12 +29,15 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
   if (!shop) notFound();
   const { locale, t } = await getI18n();
 
-  const [services, barbers, hours, phone] = await Promise.all([
+  const [services, barbers, hours, phone, allPhotos] = await Promise.all([
     db.select().from(schema.services).where(and(eq(schema.services.shopId, shop.id), eq(schema.services.active, true))).orderBy(asc(schema.services.price)),
     db.select({ id: schema.barbers.id, name: schema.barbers.name, homeVisits: schema.barbers.homeVisits }).from(schema.barbers).where(and(eq(schema.barbers.shopId, shop.id), eq(schema.barbers.active, true))).orderBy(asc(schema.barbers.id)),
     db.select().from(schema.workingHours).where(eq(schema.workingHours.shopId, shop.id)).orderBy(asc(schema.workingHours.weekday)),
     currentPhone(),
+    listPhotos(shop.id),
   ]);
+  // Hide the work of barbers who no longer take bookings here.
+  const photos = allPhotos.filter((p) => p.barberId === null || barbers.some((b) => b.id === p.barberId));
 
   const todayHours = hours.find((x) => x.weekday === weekdayOf(bakuToday()));
 
@@ -106,6 +111,8 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
       </div>
 
       <div className="space-y-12">
+        {photos.length > 0 && <WorkGallery t={t} shopName={shop.name} photos={photos} barbers={barbers} />}
+
         {barbers.length > 0 && (
           <section>
             <h2 className="section-title">{t.shop.barbers}</h2>
