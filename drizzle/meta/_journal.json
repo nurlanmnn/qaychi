@@ -29,6 +29,13 @@
       "when": 1797461964126,
       "tag": "0003_home_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797462007540,
+      "tag": "0004_shop_location",
+      "breakpoints": true
     }
   ]
 }

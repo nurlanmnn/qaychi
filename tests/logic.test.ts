@@ -86,3 +86,29 @@ test("work photo keys and files", () => {
   assert.equal(clampSide(99999), 1600);
   assert.equal(clampSide("nope"), 1);
 });
+
+import { parseLatLng, directionsUrl, inAzerbaijan, distanceKm } from "../src/lib/geo";
+
+test("map pin: empty means no pin, Azerbaijan only, rounded", () => {
+  assert.equal(parseLatLng("", ""), null);
+  assert.deepEqual(parseLatLng("40.40930012345", "49.8671"), { lat: 40.4093, lng: 49.8671 });
+  assert.deepEqual(parseLatLng("39.2089", "45.4122"), { lat: 39.2089, lng: 45.4122 }); // Naxçıvan
+  assert.equal(parseLatLng("40.1792", "44.4991"), "invalid"); // outside the box
+  assert.equal(parseLatLng("35.6892", "51.389"), "invalid");
+  assert.equal(parseLatLng("40.4", ""), "invalid");
+  assert.equal(parseLatLng("abc", "49.8"), "invalid");
+  assert.ok(inAzerbaijan(40.6828, 46.3606)); // Gəncə
+});
+
+test("directions links open the right app", () => {
+  assert.equal(directionsUrl("google", 40.4, 49.8), "https://www.google.com/maps/dir/?api=1&destination=40.4,49.8");
+  assert.equal(directionsUrl("waze", 40.4, 49.8), "https://waze.com/ul?ll=40.4,49.8&navigate=yes");
+  assert.equal(directionsUrl("yandex", 40.4, 49.8), "https://yandex.com/maps/?rtext=~40.4,49.8&rtt=auto");
+});
+
+test("distance between two points in km", () => {
+  // Baku to Gəncə is about 300 km in a straight line.
+  const d = distanceKm({ lat: 40.4093, lng: 49.8671 }, { lat: 40.6828, lng: 46.3606 });
+  assert.ok(d > 290 && d < 305, String(d));
+  assert.equal(distanceKm({ lat: 40, lng: 49 }, { lat: 40, lng: 49 }), 0);
+});

@@ -31,6 +31,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
             name: shop.name,
             city: shop.city,
             address: shop.address,
+            lat: shop.lat,
+            lng: shop.lng,
             phone: shop.phone,
             description: shop.description,
             depositMode: shop.depositMode,

@@ -11,6 +11,7 @@ import { normalizeAzPhone } from "@/lib/phone";
 import { parseAzn } from "@/lib/money";
 import { hhmmToMinutes } from "@/lib/time";
 import { isRegion } from "@/lib/regions";
+import { parseLatLng } from "@/lib/geo";
 import { headers } from "next/headers";
 import { getSmsProvider } from "@/lib/sms";
 import { getI18n } from "@/lib/i18n/server";
@@ -46,7 +47,7 @@ function slugify(name: string) {
   );
 }
 
-export type ShopFormState = { error?: "required" | "badInput" | "phone" } | undefined;
+export type ShopFormState = { error?: "required" | "badInput" | "phone" | "location" | "locationRequired" } | undefined;
 
 export async function createShopAction(_: ShopFormState, fd: FormData): Promise<ShopFormState> {
   const phone = await currentPhone();
@@ -56,12 +57,15 @@ export async function createShopAction(_: ShopFormState, fd: FormData): Promise<
 
   const name = str(fd, "name").slice(0, 80);
   const city = str(fd, "city");
-  if (!name || !isRegion(city)) return { error: "required" };
+  if (!name || !isRegion(city) || !str(fd, "address")) return { error: "required" };
   const contact = str(fd, "phone") ? normalizeAzPhone(str(fd, "phone")) : phone;
   if (!contact) return { error: "phone" };
   const solo = str(fd, "team") === "solo";
   const ownName = str(fd, "ownName").slice(0, 60);
   if (solo && !ownName) return { error: "required" };
+  const pin = parseLatLng(str(fd, "lat"), str(fd, "lng"));
+  if (pin === "invalid") return { error: "location" };
+  if (!pin || str(fd, "locationConfirmed") !== "on") return { error: "locationRequired" };
 
   const base = slugify(name);
   let slug = base;
@@ -74,7 +78,7 @@ export async function createShopAction(_: ShopFormState, fd: FormData): Promise<
   await db.transaction(async (tx) => {
     const [shop] = await tx
       .insert(schema.shops)
-      .values({ slug, name, city, address: str(fd, "address").slice(0, 160), phone: contact, description: str(fd, "description").slice(0, 1000), ownerPhone: phone })
+      .values({ slug, name, city, address: str(fd, "address").slice(0, 160), lat: pin.lat, lng: pin.lng, phone: contact, description: str(fd, "description").slice(0, 1000), ownerPhone: phone })
       .returning();
     // Sensible defaults so the page is bookable as soon as a service is added.
     await tx.insert(schema.workingHours).values(
@@ -90,9 +94,12 @@ export async function updateShopAction(_: ShopFormState, fd: FormData): Promise<
   const { shop } = await requireOwner();
   const name = str(fd, "name").slice(0, 80);
   const city = str(fd, "city");
-  if (!name || !isRegion(city)) return { error: "required" };
+  if (!name || !isRegion(city) || !str(fd, "address")) return { error: "required" };
   const contact = str(fd, "phone") ? normalizeAzPhone(str(fd, "phone")) : "";
   if (contact === null) return { error: "phone" };
+  const pin = parseLatLng(str(fd, "lat"), str(fd, "lng"));
+  if (pin === "invalid") return { error: "location" };
+  if (!pin || str(fd, "locationConfirmed") !== "on") return { error: "locationRequired" };
 
   const mode = z.enum(["off", "fixed", "percent", "full"]).safeParse(str(fd, "depositMode"));
   if (!mode.success) return { error: "badInput" };
@@ -133,6 +140,8 @@ export async function updateShopAction(_: ShopFormState, fd: FormData): Promise<
       homeVisitFee,
       homeVisitTravelMin,
       homeVisitArea,
+      lat: pin.lat,
+      lng: pin.lng,
     })
     .where(eq(schema.shops.id, shop.id));
   done("/dashboard/settings?saved=1");

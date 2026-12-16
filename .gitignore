@@ -42,3 +42,4 @@ next-env.d.ts
 
 # work photos saved locally when Supabase Storage is not configured
 /.uploads/
+/public/maplibre-gl-worker.mjs

@@ -13,6 +13,14 @@ import { currentPhone } from "@/lib/session";
 import { listPhotos } from "@/lib/photo-query";
 import { BookingWidget } from "./BookingWidget";
 import { WorkGallery } from "./WorkGallery";
+import { ShopMap } from "@/components/map/ShopMap";
+import { directionsUrl, type DirectionsApp } from "@/lib/geo";
+
+const APPS: { id: DirectionsApp; name: string }[] = [
+  { id: "google", name: "Google Maps" },
+  { id: "waze", name: "Waze" },
+  { id: "yandex", name: "Yandex Maps" },
+];
 
 async function loadShop(slug: string) {
   const [shop] = await db.select().from(schema.shops).where(eq(schema.shops.slug, slug));
@@ -45,6 +53,8 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
   const bookable = services.length > 0 && barbers.length > 0;
   // Home visits show only when the shop offers them and at least one barber goes.
   const homeVisits = shop.homeVisits && barbers.some((b) => b.homeVisits);
+  const place = `${regionName(shop.city, locale)}${shop.address ? `, ${shop.address}` : ""}`;
+  const pinned = shop.lat != null && shop.lng != null;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr]">
@@ -54,8 +64,11 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
         </div>
         <h1 className="font-display text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-balance sm:text-[3.5rem]">{shop.name}</h1>
         <p className="mt-4 text-[17px] text-muted">
-          {regionName(shop.city, locale)}
-          {shop.address ? `, ${shop.address}` : ""}
+          {pinned ? (
+            <a href="#location" className="hover:text-accent">{place}</a>
+          ) : (
+            place
+          )}
         </p>
         <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[17px]">
           <span className={open ? "text-ok" : "text-muted"}>
@@ -137,6 +150,22 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
             })}
           </ul>
         </section>
+
+        {pinned && (
+          <section id="location">
+            <h2 className="section-title mb-4">{t.shop.location}</h2>
+            <ShopMap lat={shop.lat!} lng={shop.lng!} label={fmt(t.shop.mapLabel, { x: shop.name })} strings={t.map} />
+            <p className="mt-4 text-[17px]">{place}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="mr-2 text-sm text-muted">{t.shop.directions}</span>
+              {APPS.map((a) => (
+                <a key={a.id} href={directionsUrl(a.id, shop.lat!, shop.lng!)} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">
+                  {a.id === "yandex" && locale === "ru" ? "Яндекс Карты" : a.name}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

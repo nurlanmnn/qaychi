@@ -35,6 +35,14 @@ npm test          # unit tests for phone numbers, slots, deposits, Baku time
 npm run lint
 ```
 
+## Maps
+
+Owners place their shop on a map in Settings (find the address, use the phone's location, or tap and drag the pin). The shop page then shows the map with Google Maps, Waze and Yandex Maps directions.
+
+- Map tiles: [OpenFreeMap](https://openfreemap.org) (OpenStreetMap data, free, no key).
+- "Find address on map": OpenStreetMap's [Nominatim](https://operations.osmfoundation.org/policies/nominatim/), called from the server once per button press, cached, at most one request a second. Fine for owner setup; don't use it for customer search or autocomplete.
+- MapLibre's worker file is copied to `public/` by `scripts/copy-map-worker.mjs` before `dev` and `build`.
+
 ## Not done yet
 
 - **Real SMS**: `src/lib/sms.ts` has a console provider and a generic HTTP one. Add an adapter for the chosen AZ provider.

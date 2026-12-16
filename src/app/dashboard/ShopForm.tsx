@@ -4,9 +4,10 @@ import { useActionState, useState } from "react";
 import type { Dict } from "@/lib/i18n/az";
 import type { Locale } from "@/lib/i18n/config";
 import type { ShopFormState } from "./actions";
-import { cityOptions } from "@/lib/regions";
+import { cityOptions, regionName } from "@/lib/regions";
 import { CitySelect } from "@/components/CitySelect";
 import { PhoneField } from "@/components/PhoneField";
+import { LocationPicker } from "@/components/map/LocationPicker";
 
 type Values = {
   name: string;
@@ -20,6 +21,8 @@ type Values = {
   homeVisitFee: string;
   homeVisitTravelMin: number;
   homeVisitArea: string;
+  lat: number | null;
+  lng: number | null;
 };
 
 const TRAVEL_OPTIONS = [15, 30, 45, 60, 90];
@@ -48,8 +51,11 @@ export function ShopForm({
   const [mode, setMode] = useState(initial?.depositMode ?? "off");
   const [team, setTeam] = useState<"solo" | "team">("solo");
   const [home, setHome] = useState(initial?.homeVisits ?? false);
+  const [city, setCity] = useState(initial?.city ?? "baku");
+  const [address, setAddress] = useState(initial?.address ?? "");
+  const place = `${regionName(city, locale)}${address.trim() ? `, ${address.trim()}` : ""}`;
   const errorText =
-    state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error ? t.errors.badInput : null;
+    state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error === "location" ? t.errors.location : state?.error === "locationRequired" ? t.errors.locationRequired : state?.error ? t.errors.badInput : null;
 
   return (
     <form action={formAction} className="space-y-6">
@@ -64,6 +70,7 @@ export function ShopForm({
             id="city"
             name="city"
             defaultValue={initial?.city ?? "baku"}
+            onChange={setCity}
             label={t.common.city}
             searchLabel={t.common.citySearch}
             emptyText={t.common.cityNone}
@@ -80,8 +87,18 @@ export function ShopForm({
       </div>
       <div>
         <label className="label" htmlFor="address">{t.dash.address}</label>
-        <input id="address" name="address" className="input" defaultValue={initial?.address} maxLength={160} />
+        <input id="address" name="address" className="input" defaultValue={initial?.address} onChange={(e) => setAddress(e.target.value)} required maxLength={160} />
       </div>
+      <fieldset id="location" className="scroll-mt-28">
+        <legend className="label">{t.dash.mapTitle}</legend>
+        <p className="mb-4 max-w-prose text-sm leading-relaxed text-muted">{t.dash.mapHint}</p>
+        <LocationPicker
+          t={t}
+          place={place}
+          initial={initial?.lat != null && initial?.lng != null ? { lat: initial.lat, lng: initial.lng } : null}
+          confirmedInitially={initial?.lat != null}
+        />
+      </fieldset>
       <div>
         <label className="label" htmlFor="description">
           {t.dash.description} <span className="font-normal text-muted">({t.common.optional})</span>
