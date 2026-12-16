@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Login" };
 
 function safeNext(v: string | string[] | undefined) {
   const s = typeof v === "string" ? v : "";
-  return s.startsWith("/") && !s.startsWith("//") ? s : "";
+  return s.startsWith("/") && !s.startsWith("//") && !s.includes("\\") ? s : "";
 }
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
