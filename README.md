@@ -23,6 +23,7 @@ npm run dev
 ```
 
 With `SMS_PROVIDER=console` codes are printed to the server log, and `DEV_SHOW_OTP=1` also shows them on screen.
+When an owner adds a barber with a phone number, the barber gets an invite SMS with the login link. Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://qaychi.az`) in production so that link uses your domain instead of the request host.
 **Never set `DEV_SHOW_OTP=1` once real customers use the site**: it lets anyone log in as any number.
 
 ```bash

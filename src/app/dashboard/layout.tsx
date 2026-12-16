@@ -12,12 +12,15 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">{ctx.shop.name}</h1>
-          <p className="text-sm text-muted">
+      <div className="flex flex-wrap items-center gap-4 pt-2">
+        <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-accent text-2xl font-black text-white">
+          {ctx.shop.name.trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-3xl font-black tracking-tight">{ctx.shop.name}</h1>
+          <p className="text-sm font-semibold text-muted">
             {t.dash.publicLink}:{" "}
-            <Link href={`/s/${ctx.shop.slug}`} className="text-accent hover:underline">/s/{ctx.shop.slug}</Link>
+            <Link href={`/s/${ctx.shop.slug}`} className="font-bold text-accent hover:underline">/s/{ctx.shop.slug}</Link>
           </p>
         </div>
       </div>
@@ -32,7 +35,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           ]}
         />
       ) : (
-        <p className="rounded-lg bg-white px-3 py-2 text-sm text-muted">{t.dash.barberView}</p>
+        <p className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-muted">{t.dash.barberView}</p>
       )}
       {children}
     </div>

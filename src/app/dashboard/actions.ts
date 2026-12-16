@@ -11,6 +11,10 @@ import { normalizeAzPhone } from "@/lib/phone";
 import { parseAzn } from "@/lib/money";
 import { hhmmToMinutes } from "@/lib/time";
 import { isRegion } from "@/lib/regions";
+import { headers } from "next/headers";
+import { getSmsProvider } from "@/lib/sms";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/format";
 
 async function requireOwner() {
   const ctx = await getStaffContext();
@@ -55,6 +59,9 @@ export async function createShopAction(_: ShopFormState, fd: FormData): Promise<
   if (!name || !isRegion(city)) return { error: "required" };
   const contact = str(fd, "phone") ? normalizeAzPhone(str(fd, "phone")) : phone;
   if (!contact) return { error: "phone" };
+  const solo = str(fd, "team") === "solo";
+  const ownName = str(fd, "ownName").slice(0, 60);
+  if (solo && !ownName) return { error: "required" };
 
   const base = slugify(name);
   let slug = base;
@@ -73,6 +80,8 @@ export async function createShopAction(_: ShopFormState, fd: FormData): Promise<
     await tx.insert(schema.workingHours).values(
       Array.from({ length: 7 }, (_, weekday) => ({ shopId: shop.id, weekday, openMin: 10 * 60, closeMin: 20 * 60, closed: weekday === 6 })),
     );
+    // Working alone: the owner is the shop's barber, on their own number.
+    if (solo) await tx.insert(schema.barbers).values({ shopId: shop.id, name: ownName, phone });
   });
   done("/dashboard");
 }
@@ -111,7 +120,53 @@ export async function addBarberAction(fd: FormData) {
   if (!name) return done("/dashboard/barbers");
   const phone = str(fd, "phone") ? normalizeAzPhone(str(fd, "phone")) : null;
   await db.insert(schema.barbers).values({ shopId: shop.id, name, phone });
+  if (phone && phone !== shop.ownerPhone) {
+    await sendBarberInvite(shop.name, phone);
+    return done(`/dashboard/barbers?invited=${encodeURIComponent(phone)}`);
+  }
   done("/dashboard/barbers");
+}
+
+/** The owner also cuts hair: add them as a barber on their own number. */
+export async function addSelfAsBarberAction(fd: FormData) {
+  const { shop, phone } = await requireOwner();
+  const name = str(fd, "name").slice(0, 60);
+  if (!name) return done("/dashboard/barbers");
+  const [exists] = await db
+    .select({ id: schema.barbers.id })
+    .from(schema.barbers)
+    .where(and(eq(schema.barbers.shopId, shop.id), eq(schema.barbers.phone, phone)));
+  if (!exists) await db.insert(schema.barbers).values({ shopId: shop.id, name, phone });
+  done("/dashboard/barbers");
+}
+
+export async function resendInviteAction(fd: FormData) {
+  const { shop } = await requireOwner();
+  const id = Number(fd.get("id"));
+  const [barber] = await db
+    .select()
+    .from(schema.barbers)
+    .where(and(eq(schema.barbers.id, id), eq(schema.barbers.shopId, shop.id)));
+  if (!barber?.phone) return done("/dashboard/barbers");
+  await sendBarberInvite(shop.name, barber.phone);
+  done(`/dashboard/barbers?invited=${encodeURIComponent(barber.phone)}`);
+}
+
+/**
+ * Text a newly added barber how to log in. Written in the owner's current
+ * language. A failed SMS never blocks adding the barber.
+ */
+async function sendBarberInvite(shopName: string, phone: string) {
+  const { t } = await getI18n();
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "qaychi.az";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const base = process.env.NEXT_PUBLIC_SITE_URL || `${proto}://${host}`;
+  try {
+    await getSmsProvider().send(phone, fmt(t.dash.inviteSms, { shop: shopName, url: `${base}/login?as=shop` }));
+  } catch (e) {
+    console.error("barber invite SMS failed", e);
+  }
 }
 
 export async function toggleBarberAction(fd: FormData) {
