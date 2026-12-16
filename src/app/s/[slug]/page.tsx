@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { BackLink } from "@/components/BackLink";
 import { getI18n } from "@/lib/i18n/server";
 import { regionName } from "@/lib/regions";
 import { formatAzn } from "@/lib/money";
@@ -40,6 +41,9 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr]">
       <header>
+        <div className="-mt-3 mb-3 sm:-mt-5 sm:mb-4">
+          <BackLink label={t.common.back} />
+        </div>
         <h1 className="font-display text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-balance sm:text-[3.5rem]">{shop.name}</h1>
         <p className="mt-4 text-[17px] text-muted">
           {regionName(shop.city, locale)}
