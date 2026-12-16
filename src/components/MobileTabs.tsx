@@ -9,7 +9,7 @@ const ICONS = {
   dash: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
 };
 
-/** Floating tab bar for phones, shown to signed-in people. */
+/** Tab bar for phones, shown to signed-in people. */
 export function MobileTabs({ labels }: { labels: { home: string; me: string; dash: string } }) {
   const path = usePathname();
   const tabs = [
@@ -18,16 +18,16 @@ export function MobileTabs({ labels }: { labels: { home: string; me: string; das
     { href: "/dashboard", key: "dash" as const, on: path.startsWith("/dashboard") },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden">
-      <div className="mx-auto grid max-w-xs grid-cols-3 gap-1 rounded-full border border-white/70 bg-white/80 p-1.5 shadow-[0_16px_40px_-16px_rgb(60_40_140/0.45)] backdrop-blur-xl backdrop-saturate-150">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+      <div className="grid grid-cols-3">
         {tabs.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
             aria-current={tab.on ? "page" : undefined}
-            className={`press flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-extrabold ${tab.on ? "bg-accent text-white" : "text-muted"}`}
+            className={`press flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${tab.on ? "font-medium text-accent" : "text-muted"}`}
           >
-            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d={ICONS[tab.key]} />
             </svg>
             {labels[tab.key]}

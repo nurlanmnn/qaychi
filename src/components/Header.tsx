@@ -6,33 +6,31 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 import { MobileTabs } from "./MobileTabs";
 
-const navLink = "press rounded-full px-3 py-2 font-bold text-muted hover:bg-white hover:text-ink";
+const navLink = "press inline-flex min-h-10 items-center px-2 text-ink hover:text-accent sm:px-3";
 
 export async function Header() {
   const { locale, t } = await getI18n();
   const phone = await currentPhone();
   return (
-    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full border border-white/70 bg-white/70 py-2 pl-4 pr-2 shadow-[0_8px_30px_-18px_rgb(60_40_140/0.35)] backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-30 border-b border-line bg-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-5 sm:h-[4.5rem] sm:px-8">
         <Link href="/" aria-label="Qaychi" className="press">
           <Logo />
         </Link>
-        <nav className="flex items-center gap-1 text-sm">
+        <nav className="flex items-center gap-1 text-[15px] sm:gap-2">
           {phone ? (
             <>
-              <Link href="/me" className={`hidden sm:inline-flex ${navLink}`}>{t.nav.myBookings}</Link>
-              <Link href="/dashboard" className={`hidden sm:inline-flex ${navLink}`}>{t.nav.dashboard}</Link>
+              <Link href="/me" className={`max-sm:hidden ${navLink}`}>{t.nav.myBookings}</Link>
+              <Link href="/dashboard" className={`max-sm:hidden ${navLink}`}>{t.nav.dashboard}</Link>
               <form action={logoutAction}>
                 <button className={navLink}>{t.nav.logout}</button>
               </form>
             </>
           ) : (
-            <>
-              <Link href="/business" className={`hidden sm:inline-flex ${navLink}`}>{t.nav.forShops}</Link>
-              <Link href="/login" className="press rounded-full bg-ink px-4 py-2 font-extrabold text-white hover:bg-accent">{t.nav.login}</Link>
-            </>
+            <Link href="/business" className={`max-sm:hidden ${navLink}`}>{t.nav.forShops}</Link>
           )}
           <LanguageSwitcher current={locale} />
+          {!phone && <Link href="/login" className="btn btn-sm ml-1 sm:ml-3">{t.nav.login}</Link>}
         </nav>
       </div>
       {phone && <MobileTabs labels={{ home: t.nav.home, me: t.nav.myBookings, dash: t.nav.dashboard }} />}

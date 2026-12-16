@@ -30,94 +30,68 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const sortedRegions = regionsSorted(locale);
 
   return (
-    <div className="space-y-14">
-      <section className="pt-8 text-center sm:pt-14">
-        <h1 className="mx-auto max-w-2xl text-[2.5rem] font-black leading-[1.05] tracking-tight text-balance sm:text-6xl">{t.home.title}</h1>
-        <p className="mx-auto mt-4 max-w-md text-lg font-semibold text-muted text-pretty">{t.home.subtitle}</p>
-        <form
-          className="mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-[32px] bg-white p-2 shadow-[0_20px_50px_-24px_rgb(60_40_140/0.35)] sm:flex-row sm:rounded-full"
-          action="/"
-        >
-          <select
-            name="city"
-            defaultValue={city}
-            className="press rounded-full bg-paper px-5 py-3 text-[15px] font-bold outline-none sm:max-w-52"
-            aria-label={t.common.city}
+    <div className="space-y-16 sm:space-y-24">
+      <div>
+        <section className="text-center sm:pt-8">
+          <h1 className="mx-auto max-w-3xl font-display text-[2.5rem] leading-[1.12] tracking-[-0.02em] text-balance sm:text-[4.125rem]">{t.home.title}</h1>
+          <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted text-pretty">{t.home.subtitle}</p>
+          <form
+            className="mx-auto mt-9 flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:border sm:border-edge sm:p-1.5 sm:transition-colors sm:duration-300 sm:focus-within:border-accent"
+            action="/"
           >
-            <option value="">{t.home.allCities}</option>
-            {sortedRegions.map((r) => (
-              <option key={r.slug} value={r.slug}>{r[locale]}</option>
-            ))}
-          </select>
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder={t.home.searchPlaceholder}
-            aria-label={t.home.searchPlaceholder}
-            className="min-w-0 flex-1 rounded-full px-5 py-3 text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted/70"
-          />
-          <button className="btn shrink-0">{t.home.search}</button>
-        </form>
-      </section>
+            <select
+              name="city"
+              defaultValue={city}
+              className="min-h-12 rounded-full border border-edge pl-5 text-base focus-visible:outline-offset-0 sm:max-w-56 sm:border-0"
+              aria-label={t.common.city}
+            >
+              <option value="">{t.home.allCities}</option>
+              {sortedRegions.map((r) => (
+                <option key={r.slug} value={r.slug}>{r[locale]}</option>
+              ))}
+            </select>
+            <span aria-hidden className="h-5 w-px shrink-0 bg-edge max-sm:hidden" />
+            <input
+              name="q"
+              defaultValue={q}
+              placeholder={t.home.searchPlaceholder}
+              aria-label={t.home.searchPlaceholder}
+              className="min-h-12 min-w-0 rounded-full border border-edge px-5 text-base outline-none placeholder:text-muted max-sm:focus:border-accent sm:flex-1 sm:border-0"
+            />
+            <button className="btn shrink-0">{t.home.search}</button>
+          </form>
+        </section>
 
-      <section>
-        <h2 className="section-title mb-5">{t.home.results}</h2>
-        {shops.length === 0 ? (
-          <p className="card p-8 text-center font-semibold text-muted">{t.home.empty}</p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shops.map(({ shop, minPrice }) => (
-              <li key={shop.id}>
-                <Link
-                  href={`/s/${shop.slug}`}
-                  className="card press flex h-full items-center gap-4 p-4 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-20px_rgb(60_40_140/0.35)]"
-                >
-                  <span
-                    aria-hidden
-                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] text-2xl font-black"
-                    style={tint(shop.id)}
-                  >
-                    {shop.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[17px] font-extrabold">{shop.name}</span>
-                    <span className="mt-0.5 block truncate text-sm font-semibold text-muted">
+        <section className="mt-14 sm:mt-20">
+          <h2 className="sr-only">{t.home.results}</h2>
+          {shops.length === 0 ? (
+            <p className="border-t border-line pt-10 text-center text-muted">{t.home.empty}</p>
+          ) : (
+            <ul className="directory grid sm:grid-cols-2 lg:grid-cols-3">
+              {shops.map(({ shop, minPrice }) => (
+                <li key={shop.id}>
+                  <Link href={`/s/${shop.slug}`} className="group block h-full py-7">
+                    <span className="block font-display text-[1.625rem] font-medium leading-snug transition-colors duration-300 group-hover:text-accent">{shop.name}</span>
+                    <span className="mt-1.5 block text-[15px] text-muted">
                       {regionName(shop.city, locale)}
                       {shop.address ? `, ${shop.address}` : ""}
                     </span>
-                    {minPrice != null && (
-                      <span className="pill mt-2 bg-accent-soft text-accent">{fmt(t.home.from, { price: formatAzn(minPrice) })}</span>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                    {minPrice != null && <span className="mt-4 block text-[15px] font-medium text-accent">{fmt(t.home.from, { price: formatAzn(minPrice) })}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
-      <section className="flex flex-col items-start justify-between gap-5 rounded-[32px] bg-ink p-7 text-white sm:flex-row sm:items-center sm:p-9">
+      <section className="flex flex-col items-start justify-between gap-8 rounded-3xl bg-accent p-8 text-white sm:p-12 lg:flex-row lg:items-center">
         <div>
-          <h2 className="text-2xl font-black tracking-tight">{t.home.ownerCta}</h2>
-          <p className="mt-1 max-w-md font-semibold text-white/70">{t.home.ownerCtaText}</p>
+          <h2 className="font-display text-[1.75rem] leading-tight tracking-[-0.01em] text-balance sm:text-4xl">{t.home.ownerCta}</h2>
+          <p className="mt-3 max-w-lg leading-relaxed text-[#ecd5de]">{t.home.ownerCtaText}</p>
         </div>
-        <Link href="/business" className="press inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-6 font-extrabold text-ink hover:bg-accent-soft">
-          {t.home.startFree}
-        </Link>
+        <Link href="/business" className="btn shrink-0 bg-white text-accent hover:bg-accent-soft">{t.home.startFree}</Link>
       </section>
     </div>
   );
-}
-
-/** Soft pastel tile per shop, picked from the id so it stays the same. */
-const TINTS = [
-  ["#ece7ff", "#4b2fc0"],
-  ["#ffe6ef", "#a3164a"],
-  ["#dff5ec", "#14684a"],
-  ["#fff0d9", "#8a4d00"],
-  ["#e1f0ff", "#1f5aa6"],
-];
-function tint(id: number) {
-  const [bg, fg] = TINTS[id % TINTS.length];
-  return { background: bg, color: fg };
 }
