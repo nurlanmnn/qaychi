@@ -2,6 +2,7 @@ const az = {
   brand: { tagline: "Bərbərə onlayn növbə, bir neçə kliklə" },
   nav: { home: "Ana səhifə", forShops: "Bərbərxanalar üçün", myBookings: "Növbələrim", dashboard: "İdarə paneli", login: "Daxil ol", logout: "Çıxış" },
   common: {
+    citySearch: "Şəhər və ya rayon axtar", cityNone: "Belə yer tapılmadı.",
     save: "Yadda saxla", saved: "Yadda saxlanıldı", cancel: "Ləğv et", delete: "Sil", add: "Əlavə et", edit: "Redaktə et",
     back: "Geri", next: "Davam et", minutes: "dəq", phone: "Telefon", name: "Ad", optional: "istəyə bağlı",
     error: "Xəta baş verdi. Yenidən cəhd edin.", notFound: "Səhifə tapılmadı", all: "Hamısı", city: "Şəhər / rayon",
@@ -17,6 +18,7 @@ const az = {
     allCities: "Bütün şəhərlər",
     results: "Bərbərxanalar",
     empty: "Hələ bərbərxana yoxdur. İlk siz olun!",
+    noMatch: "Axtarışa uyğun bərbərxana tapılmadı.",
     ownerCta: "Bərbərxananız var? Pulsuz qoşulun",
     ownerCtaText: "Onlayn növbə, cədvəl və müştəri bazası. Təsdiq gözləmədən, bir neçə dəqiqəyə.",
     startFree: "Pulsuz başla",

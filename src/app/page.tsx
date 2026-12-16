@@ -2,9 +2,11 @@ import Link from "next/link";
 import { and, eq, ilike, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getI18n } from "@/lib/i18n/server";
-import { regionsSorted, regionName, isRegion } from "@/lib/regions";
+import { cityOptions, regionName, isRegion } from "@/lib/regions";
 import { formatAzn } from "@/lib/money";
 import { fmt } from "@/lib/i18n/format";
+import { fold, FOLD_FROM, FOLD_TO } from "@/lib/fold";
+import { ShopSearch } from "@/components/ShopSearch";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { locale, t } = await getI18n();
@@ -23,11 +25,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .select({ shop: schema.shops, minPrice: minPrice.min })
     .from(schema.shops)
     .leftJoin(minPrice, eq(minPrice.shopId, schema.shops.id))
-    .where(and(city ? eq(schema.shops.city, city) : undefined, q ? ilike(schema.shops.name, `%${q.replace(/[%_]/g, "")}%`) : undefined))
+    .where(and(city ? eq(schema.shops.city, city) : undefined, q ? ilike(sql`translate(${schema.shops.name}, ${FOLD_FROM}, ${FOLD_TO})`, `%${fold(q).replace(/[%_\\]/g, "")}%`) : undefined))
     .orderBy(sql`${minPrice.min} is null`, schema.shops.createdAt)
     .limit(60);
-
-  const sortedRegions = regionsSorted(locale);
 
   return (
     <div className="space-y-16 sm:space-y-24">
@@ -35,37 +35,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <section className="text-center sm:pt-8">
           <h1 className="mx-auto max-w-3xl font-display text-[2.5rem] leading-[1.12] tracking-[-0.02em] text-balance sm:text-[4.125rem]">{t.home.title}</h1>
           <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted text-pretty">{t.home.subtitle}</p>
-          <form
-            className="mx-auto mt-9 flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:border sm:border-edge sm:p-1.5 sm:transition-colors sm:duration-300 sm:focus-within:border-accent"
-            action="/"
-          >
-            <select
-              name="city"
-              defaultValue={city}
-              className="min-h-12 rounded-full border border-edge pl-5 text-base focus-visible:outline-offset-0 sm:max-w-56 sm:border-0"
-              aria-label={t.common.city}
-            >
-              <option value="">{t.home.allCities}</option>
-              {sortedRegions.map((r) => (
-                <option key={r.slug} value={r.slug}>{r[locale]}</option>
-              ))}
-            </select>
-            <span aria-hidden className="h-5 w-px shrink-0 bg-edge max-sm:hidden" />
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder={t.home.searchPlaceholder}
-              aria-label={t.home.searchPlaceholder}
-              className="min-h-12 min-w-0 rounded-full border border-edge px-5 text-base outline-none placeholder:text-muted max-sm:focus:border-accent sm:flex-1 sm:border-0"
-            />
-            <button className="btn shrink-0">{t.home.search}</button>
-          </form>
         </section>
 
-        <section className="mt-14 sm:mt-20">
+        <ShopSearch t={t} city={city} q={q} options={[{ value: "", label: t.home.allCities, search: t.home.allCities }, ...cityOptions(locale)]}>
           <h2 className="sr-only">{t.home.results}</h2>
+          <p role="status" className="sr-only">{`${t.home.results}: ${shops.length}`}</p>
           {shops.length === 0 ? (
-            <p className="border-t border-line pt-10 text-center text-muted">{t.home.empty}</p>
+            <p className="border-t border-line pt-10 text-center text-muted">{q ? t.home.noMatch : t.home.empty}</p>
           ) : (
             <ul className="directory grid sm:grid-cols-2 lg:grid-cols-3">
               {shops.map(({ shop, minPrice }) => (
@@ -82,7 +58,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               ))}
             </ul>
           )}
-        </section>
+        </ShopSearch>
       </div>
 
       <section className="flex flex-col items-start justify-between gap-8 rounded-3xl bg-accent p-8 text-white sm:p-12 lg:flex-row lg:items-center">

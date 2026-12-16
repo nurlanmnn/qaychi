@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSlotsAction, bookAction } from "@/app/booking-actions";
@@ -15,6 +15,8 @@ type Service = { id: number; name: string; durationMin: number; price: number };
 type Barber = { id: number; name: string };
 
 const DAYS_SHOWN = 14;
+
+type StepId = "barber" | "date" | "details";
 
 export function BookingWidget(props: {
   t: Dict;
@@ -46,6 +48,32 @@ export function BookingWidget(props: {
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<{ depositAmount: number; payUrl?: string } | null>(null);
   const [pending, start] = useTransition();
+
+  // After each choice, roll the page to the next thing to choose.
+  const root = useRef<HTMLElement>(null);
+  const [goal, setGoal] = useState<{ step: StepId } | null>(null);
+  useEffect(() => {
+    const el = goal && root.current?.querySelector(`[data-step="${goal.step}"]`);
+    if (!el) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+  }, [goal]);
+  const pickService = (id: number) => {
+    setServiceId(id);
+    setGoal({ step: barberId === undefined ? "barber" : "date" });
+  };
+  const pickBarber = (id: number | null) => {
+    setBarberId(id);
+    setGoal({ step: "date" });
+  };
+  const pickDate = (d: string) => {
+    setDate(d);
+    setGoal({ step: "date" });
+  };
+  const pickTime = (m: number) => {
+    setStartMin(m);
+    setGoal({ step: "details" });
+  };
 
   const service = services.find((s) => s.id === serviceId);
 
@@ -103,9 +131,9 @@ export function BookingWidget(props: {
   const confirmLabel = service ? `${t.booking.confirm}, ${formatAzn(service.price)}` : t.booking.confirm;
 
   return (
-    <section className="space-y-9 border-t border-line pt-8 lg:rounded-3xl lg:border lg:p-8" aria-label={t.shop.book}>
+    <section ref={root} className="space-y-9 border-t border-line pt-8 lg:rounded-3xl lg:border lg:p-8" aria-label={t.shop.book}>
       {/* The booking, written out as one sentence that grows with each choice. */}
-      <h2 className="min-h-[2.6em] font-display text-[2rem] leading-[1.3] tracking-[-0.01em] text-muted" aria-live="polite">
+      <h2 className="font-display text-[2rem] leading-[1.3] tracking-[-0.01em] text-muted" aria-live="polite">
         {!service ? (
           t.shop.book
         ) : (
@@ -132,7 +160,7 @@ export function BookingWidget(props: {
                 type="button"
                 role="radio"
                 aria-checked={on}
-                onClick={() => setServiceId(s.id)}
+                onClick={() => pickService(s.id)}
                 className="group flex w-full items-center gap-4 border-b border-line py-4 text-left"
               >
                 <span className="flex-1">
@@ -153,15 +181,15 @@ export function BookingWidget(props: {
       </Step>
 
       {service && (
-        <Step title={t.booking.chooseBarber}>
+        <Step id="barber" title={t.booking.chooseBarber}>
           <div className="flex flex-wrap gap-2">
             {barbers.length > 1 && (
-              <button type="button" onClick={() => setBarberId(null)} aria-pressed={barberId === null} className={`chip ${barberId === null ? "chip-on" : ""}`}>
+              <button type="button" onClick={() => pickBarber(null)} aria-pressed={barberId === null} className={`chip ${barberId === null ? "chip-on" : ""}`}>
                 {t.booking.anyBarber}
               </button>
             )}
             {barbers.map((b) => (
-              <button key={b.id} type="button" onClick={() => setBarberId(b.id)} aria-pressed={barberId === b.id} className={`chip ${barberId === b.id ? "chip-on" : ""}`}>
+              <button key={b.id} type="button" onClick={() => pickBarber(b.id)} aria-pressed={barberId === b.id} className={`chip ${barberId === b.id ? "chip-on" : ""}`}>
                 {b.name}
               </button>
             ))}
@@ -170,13 +198,13 @@ export function BookingWidget(props: {
       )}
 
       {service && barberId !== undefined && (
-        <Step title={t.booking.chooseDate}>
+        <Step id="date" title={t.booking.chooseDate}>
           <div className="-mx-5 flex snap-x scroll-px-5 gap-1 overflow-x-auto px-5 py-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8">
             {days.map((d) => (
               <button
                 key={d}
                 type="button"
-                onClick={() => setDate(d)}
+                onClick={() => pickDate(d)}
                 aria-pressed={d === date}
                 className={`press flex h-[3.75rem] w-[3.75rem] shrink-0 snap-start flex-col items-center justify-center rounded-full ${d === date ? "bg-accent text-white" : "hover:bg-wash"}`}
               >
@@ -187,8 +215,9 @@ export function BookingWidget(props: {
           </div>
           <div className="mt-5">
             {slots === null ? (
-              <div className="grid grid-cols-4 gap-2" aria-hidden>
-                {Array.from({ length: 8 }, (_, i) => (
+              // As tall as a full day of times, so the page can already scroll far enough.
+              <div className="grid h-[19rem] grid-cols-4 content-start gap-2 overflow-hidden p-1" aria-hidden>
+                {Array.from({ length: 24 }, (_, i) => (
                   <div key={i} className="h-11 animate-pulse rounded-full bg-wash motion-reduce:animate-none" />
                 ))}
               </div>
@@ -200,7 +229,7 @@ export function BookingWidget(props: {
                   <button
                     key={m}
                     type="button"
-                    onClick={() => setStartMin(m)}
+                    onClick={() => pickTime(m)}
                     aria-pressed={m === startMin}
                     className={`press h-11 rounded-full text-[15px] tabular-nums ${m === startMin ? "bg-accent text-white" : "bg-wash hover:bg-accent-soft hover:text-accent"}`}
                   >
@@ -214,7 +243,7 @@ export function BookingWidget(props: {
       )}
 
       {service && startMin != null && (
-        <Step title={t.booking.yourDetails}>
+        <Step id="details" title={t.booking.yourDetails}>
           <label className="label" htmlFor="bname">
             {t.booking.yourName} <span className="font-normal text-muted">({t.common.optional})</span>
           </label>
@@ -260,9 +289,9 @@ function Said({ text, template = "{x}", plain, nowrap }: { text: string; templat
   );
 }
 
-function Step({ title, children }: { title: string; children: React.ReactNode }) {
+function Step({ title, children, id }: { title: string; children: React.ReactNode; id?: StepId }) {
   return (
-    <div className="unveil">
+    <div data-step={id} className="unveil scroll-mt-[8vh]">
       <h3 className="mb-3 font-medium">{title}</h3>
       {children}
     </div>
