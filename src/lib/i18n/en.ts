@@ -71,6 +71,7 @@ const en: Dict = {
     noServices: "This barbershop hasn't added services yet.",
   },
   booking: {
+    sentence: { barber: " with {x}", anyBarber: " with any barber", date: ", {x}", time: " at {x}" },
     chooseService: "Choose a service",
     chooseBarber: "Choose a barber",
     anyBarber: "Any barber",

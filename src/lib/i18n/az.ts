@@ -69,6 +69,7 @@ const az = {
     noServices: "Bu bərbərxana hələ xidmət əlavə etməyib.",
   },
   booking: {
+    sentence: { barber: ", {x} ilə", anyBarber: ", istənilən bərbər ilə", date: ", {x}", time: " saat {x}" },
     chooseService: "Xidməti seçin",
     chooseBarber: "Bərbəri seçin",
     anyBarber: "Fərqi yoxdur",

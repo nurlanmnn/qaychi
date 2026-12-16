@@ -77,37 +77,54 @@ export function BookingWidget(props: {
     });
 
   if (done) {
-    if (done.payUrl) {
-      return (
-        <div className="card rise space-y-4 p-6">
-          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#fff0d9] text-warn">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18" /></svg>
-          </span>
-          <p className="text-lg font-extrabold">{fmt(t.booking.depositRequired, { amount: formatAzn(done.depositAmount) })}</p>
-          <p className="font-semibold text-muted">{t.booking.payWithin}</p>
-          <Link href={done.payUrl} className="btn w-full">{t.booking.payDeposit}</Link>
-        </div>
-      );
-    }
+    const when = fmt(t.booking.confirmedText, { shop: shop.name, date: formatDay(date, locale), time: minutesToHhmm(startMin ?? 0) });
     return (
-      <div className="card rise space-y-4 p-6 text-center">
-        <span aria-hidden className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#dff5ec] text-ok">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-        </span>
-        <h3 className="text-2xl font-black">{t.booking.confirmed}</h3>
-        <p className="font-semibold text-muted">
-          {fmt(t.booking.confirmedText, { shop: shop.name, date: formatDay(date, locale), time: minutesToHhmm(startMin ?? 0) })}
-        </p>
-        <Link href="/me" className="btn-ghost w-full">{t.booking.myBookings}</Link>
+      <div ref={showResult} className="panel unveil p-6 sm:p-8" role="status">
+        {done.payUrl ? (
+          <>
+            <p className="font-display text-5xl leading-none tracking-[-0.02em] text-accent">{formatAzn(done.depositAmount)}</p>
+            <p className="mt-6 leading-relaxed">{fmt(t.booking.depositRequired, { amount: formatAzn(done.depositAmount) })}</p>
+            <p className="mt-3 leading-relaxed text-muted">{t.booking.payWithin}</p>
+            <Link href={done.payUrl} className="btn mt-7 w-full">{t.booking.payDeposit}</Link>
+          </>
+        ) : (
+          <>
+            <h2 className="title">{t.booking.confirmed}</h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-muted">{when}</p>
+            <Link href="/me" className="btn-ghost mt-7 w-full">{t.booking.myBookings}</Link>
+          </>
+        )}
       </div>
     );
   }
 
+  const barberName = barbers.find((b) => b.id === barberId)?.name;
+  const say = t.booking.sentence;
+  const confirmLabel = service ? `${t.booking.confirm}, ${formatAzn(service.price)}` : t.booking.confirm;
+
   return (
-    <div className="card space-y-6 p-5 sm:p-6">
+    <section className="space-y-9 border-t border-line pt-8 lg:rounded-3xl lg:border lg:p-8" aria-label={t.shop.book}>
+      {/* The booking, written out as one sentence that grows with each choice. */}
+      <h2 className="min-h-[2.6em] font-display text-[2rem] leading-[1.3] tracking-[-0.01em] text-muted" aria-live="polite">
+        {!service ? (
+          t.shop.book
+        ) : (
+          <>
+            <Said key={`s${serviceId}`} text={service.name} />
+            {barberId !== undefined && (
+              <>
+                <Said key={`b${barberId}`} text={barberName ?? say.anyBarber} template={barberName ? say.barber : undefined} plain={!barberName} />
+                <Said key={date} text={formatDay(date, locale)} template={say.date} nowrap />
+              </>
+            )}
+            {startMin != null && <Said key={startMin} text={minutesToHhmm(startMin)} template={say.time} />}
+          </>
+        )}
+      </h2>
+
       <Step title={t.booking.chooseService}>
-        <div className="overflow-hidden rounded-3xl border border-line" role="radiogroup" aria-label={t.booking.chooseService}>
-          {services.map((s, i) => {
+        <div className="border-t border-line" role="radiogroup" aria-label={t.booking.chooseService}>
+          {services.map((s) => {
             const on = s.id === serviceId;
             return (
               <button
@@ -116,19 +133,19 @@ export function BookingWidget(props: {
                 role="radio"
                 aria-checked={on}
                 onClick={() => setServiceId(s.id)}
-                className={`press flex w-full items-center gap-3 px-4 py-3.5 text-left ${i ? "border-t border-line" : ""} ${on ? "bg-accent-soft/70" : "bg-white hover:bg-paper"}`}
+                className="group flex w-full items-center gap-4 border-b border-line py-4 text-left"
               >
+                <span className="flex-1">
+                  <span className={`block font-medium transition-colors duration-300 group-hover:text-accent ${on ? "text-accent" : ""}`}>{s.name}</span>
+                  <span className="mt-0.5 block text-sm text-muted">{s.durationMin} {t.common.minutes}</span>
+                </span>
+                <span className="tabular-nums">{formatAzn(s.price)}</span>
                 <span
                   aria-hidden
-                  className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300 ${on ? "border-accent bg-accent" : "border-line"}`}
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ease-silk ${on ? "border-accent bg-accent text-white" : "border-edge text-transparent group-hover:border-accent"}`}
                 >
-                  <span className={`h-2 w-2 rounded-full bg-white transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${on ? "scale-100" : "scale-0"}`} />
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </span>
-                <span className="flex-1">
-                  <span className="block font-extrabold">{s.name}</span>
-                  <span className="block text-sm font-semibold text-muted">{s.durationMin} {t.common.minutes}</span>
-                </span>
-                <span className="font-black">{formatAzn(s.price)}</span>
               </button>
             );
           })}
@@ -139,12 +156,12 @@ export function BookingWidget(props: {
         <Step title={t.booking.chooseBarber}>
           <div className="flex flex-wrap gap-2">
             {barbers.length > 1 && (
-              <button type="button" onClick={() => setBarberId(null)} aria-pressed={barberId === null} className={`chip rounded-full ${barberId === null ? "chip-on" : ""}`}>
+              <button type="button" onClick={() => setBarberId(null)} aria-pressed={barberId === null} className={`chip ${barberId === null ? "chip-on" : ""}`}>
                 {t.booking.anyBarber}
               </button>
             )}
             {barbers.map((b) => (
-              <button key={b.id} type="button" onClick={() => setBarberId(b.id)} aria-pressed={barberId === b.id} className={`chip rounded-full ${barberId === b.id ? "chip-on" : ""}`}>
+              <button key={b.id} type="button" onClick={() => setBarberId(b.id)} aria-pressed={barberId === b.id} className={`chip ${barberId === b.id ? "chip-on" : ""}`}>
                 {b.name}
               </button>
             ))}
@@ -154,38 +171,38 @@ export function BookingWidget(props: {
 
       {service && barberId !== undefined && (
         <Step title={t.booking.chooseDate}>
-          <div className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-3 pt-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6">
+          <div className="-mx-5 flex snap-x scroll-px-5 gap-1 overflow-x-auto px-5 py-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8">
             {days.map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDate(d)}
                 aria-pressed={d === date}
-                className={`chip flex w-[52px] shrink-0 snap-start flex-col items-center gap-0.5 rounded-full px-0 py-2.5 ${d === date ? "chip-on" : ""}`}
+                className={`press flex h-[3.75rem] w-[3.75rem] shrink-0 snap-start flex-col items-center justify-center rounded-full ${d === date ? "bg-accent text-white" : "hover:bg-wash"}`}
               >
-                <span className="text-[11px] font-bold opacity-75">{t.weekdaysShort[weekdayOf(d)]}</span>
-                <span className="text-lg font-black leading-none">{Number(d.slice(8))}</span>
+                <span className={`text-xs ${d === date ? "" : "text-muted"}`}>{t.weekdaysShort[weekdayOf(d)]}</span>
+                <span className="text-lg font-medium leading-tight tabular-nums">{Number(d.slice(8))}</span>
               </button>
             ))}
           </div>
-          <div className="mt-4">
+          <div className="mt-5">
             {slots === null ? (
               <div className="grid grid-cols-4 gap-2" aria-hidden>
                 {Array.from({ length: 8 }, (_, i) => (
-                  <div key={i} className="h-11 animate-pulse rounded-2xl bg-paper" />
+                  <div key={i} className="h-11 animate-pulse rounded-full bg-wash motion-reduce:animate-none" />
                 ))}
               </div>
             ) : slots.length === 0 ? (
-              <p className="rounded-2xl bg-paper p-4 text-center text-sm font-semibold text-muted">{t.booking.noSlots}</p>
+              <p className="note bg-wash text-center text-muted">{t.booking.noSlots}</p>
             ) : (
-              <div key={slotKey} className="rise grid max-h-64 grid-cols-4 gap-2 overflow-y-auto p-0.5">
+              <div key={slotKey} role="group" aria-label={t.booking.chooseTime} className="grid max-h-[19rem] grid-cols-4 gap-2 overflow-y-auto p-1 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin]">
                 {slots.map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setStartMin(m)}
                     aria-pressed={m === startMin}
-                    className={`chip px-0 tabular-nums ${m === startMin ? "chip-on" : ""}`}
+                    className={`press h-11 rounded-full text-[15px] tabular-nums ${m === startMin ? "bg-accent text-white" : "bg-wash hover:bg-accent-soft hover:text-accent"}`}
                   >
                     {minutesToHhmm(m)}
                   </button>
@@ -198,27 +215,16 @@ export function BookingWidget(props: {
 
       {service && startMin != null && (
         <Step title={t.booking.yourDetails}>
-          <div className="mb-4 rounded-3xl bg-accent-soft/70 p-4">
-            <div className="flex items-baseline justify-between gap-2 font-black">
-              <span>{service.name}</span>
-              <span>{formatAzn(service.price)}</span>
-            </div>
-            <div className="mt-0.5 text-sm font-semibold text-accent-dark">
-              {formatDay(date, locale)}, {minutesToHhmm(startMin)}
-              {barberId ? `, ${barbers.find((b) => b.id === barberId)?.name}` : ""}
-            </div>
-          </div>
           <label className="label" htmlFor="bname">
-            {t.booking.yourName} <span className="font-semibold text-muted">({t.common.optional})</span>
+            {t.booking.yourName} <span className="font-normal text-muted">({t.common.optional})</span>
           </label>
-          <input id="bname" className="input mb-4" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-          {error && <p className="mb-3 rounded-2xl bg-bad/10 px-4 py-2.5 text-sm font-bold text-bad">{error}</p>}
+          <input id="bname" className="input mb-5" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
           {loggedIn ? (
-            <button type="button" className="btn w-full" onClick={book} disabled={pending}>{t.booking.confirm}</button>
+            <button type="button" className="btn w-full" onClick={book} disabled={pending}>{confirmLabel}</button>
           ) : (
             <PhoneOtp
               t={t}
-              submitLabel={t.booking.confirm}
+              submitLabel={confirmLabel}
               onVerified={() => {
                 setLoggedIn(true);
                 book();
@@ -227,14 +233,37 @@ export function BookingWidget(props: {
           )}
         </Step>
       )}
-    </div>
+
+      {error && <p role="alert" className="note bg-bad-soft text-bad">{error}</p>}
+    </section>
+  );
+}
+
+/** The form collapses into a short result, so bring that result back into view. */
+function showResult(el: HTMLDivElement | null) {
+  el?.scrollIntoView({ block: "start" });
+}
+
+/** One phrase of the booking sentence. The chosen value is underlined, the words around it stay quiet. */
+function Said({ text, template = "{x}", plain, nowrap }: { text: string; template?: string; plain?: boolean; nowrap?: boolean }) {
+  const [before, after] = template.split("{x}");
+  return (
+    <span className="unveil">
+      {plain ? text : (
+        <>
+          {before}
+          <span className={`text-accent underline decoration-1 underline-offset-[6px] ${nowrap ? "whitespace-nowrap" : ""}`}>{text}</span>
+          {after}
+        </>
+      )}
+    </span>
   );
 }
 
 function Step({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rise">
-      <h3 className="mb-3 text-[17px] font-black tracking-tight">{title}</h3>
+    <div className="unveil">
+      <h3 className="mb-3 font-medium">{title}</h3>
       {children}
     </div>
   );

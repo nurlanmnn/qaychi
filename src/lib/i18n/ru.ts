@@ -71,6 +71,7 @@ const ru: Dict = {
     noServices: "Барбершоп ещё не добавил услуги.",
   },
   booking: {
+    sentence: { barber: ", барбер {x}", anyBarber: ", любой барбер", date: ", {x}", time: " в {x}" },
     chooseService: "Выберите услугу",
     chooseBarber: "Выберите барбера",
     anyBarber: "Любой барбер",
