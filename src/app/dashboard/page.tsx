@@ -3,7 +3,7 @@ import { and, asc, eq, gte, lt, ne } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getStaffContext } from "@/lib/access";
 import { getI18n } from "@/lib/i18n/server";
-import { formatDay } from "@/lib/i18n/format";
+import { fmt, formatDay } from "@/lib/i18n/format";
 import { addDays, bakuHhmm, bakuToUtc, bakuToday, isValidDate, weekdayOf } from "@/lib/time";
 import { formatAzPhone } from "@/lib/phone";
 import { formatAzn } from "@/lib/money";
@@ -20,8 +20,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="mx-auto max-w-xl pt-4">
         <h1 className="text-4xl font-black tracking-tight">{t.dash.createShop}</h1>
         <p className="mb-6 mt-2 font-semibold text-muted">{t.dash.createShopText}</p>
+        <p className="mb-6 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-muted">
+          {fmt(t.dash.barberNotLinked, { phone: formatAzPhone(ctx.phone!) })}
+        </p>
         <div className="card rise p-6 sm:p-8">
-          <ShopForm t={t} locale={locale} action={createShopAction} submitLabel={t.dash.createShop} />
+          <ShopForm t={t} locale={locale} action={createShopAction} withTeam submitLabel={t.dash.createShop} />
         </div>
       </div>
     );

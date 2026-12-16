@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import { Header } from "@/components/Header";
 import { getI18n } from "@/lib/i18n/server";
 import "./globals.css";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "latin-ext", "cyrillic"] });
+
+export const viewport: Viewport = { themeColor: "#f3f1f8" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();

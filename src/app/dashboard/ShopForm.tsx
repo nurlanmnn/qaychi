@@ -24,6 +24,7 @@ export function ShopForm({
   action,
   initial,
   withDeposit,
+  withTeam,
   submitLabel,
   saved,
 }: {
@@ -32,11 +33,13 @@ export function ShopForm({
   action: (s: ShopFormState, fd: FormData) => Promise<ShopFormState>;
   initial?: Partial<Values>;
   withDeposit?: boolean;
+  withTeam?: boolean;
   submitLabel: string;
   saved?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [mode, setMode] = useState(initial?.depositMode ?? "off");
+  const [team, setTeam] = useState<"solo" | "team">("solo");
   const regions = regionsSorted(locale);
   const errorText =
     state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error ? t.errors.badInput : null;
@@ -73,6 +76,31 @@ export function ShopForm({
         </label>
         <textarea id="description" name="description" rows={3} className="input" defaultValue={initial?.description} maxLength={1000} />
       </div>
+
+      {withTeam && (
+        <fieldset className="rounded-3xl bg-paper p-5">
+          <legend className="sr-only">{t.dash.soloTitle}</legend>
+          <p aria-hidden className="mb-3 text-lg font-black">{t.dash.soloTitle}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {(["solo", "team"] as const).map((m) => (
+              <label
+                key={m}
+                className={`press flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${team === m ? "border-accent bg-white text-accent" : "border-transparent bg-white hover:border-line"}`}
+              >
+                <input type="radio" name="team" value={m} checked={team === m} onChange={() => setTeam(m)} className="h-4 w-4 accent-accent" />
+                {m === "solo" ? t.dash.soloAlone : t.dash.soloTeam}
+              </label>
+            ))}
+          </div>
+          {team === "solo" && (
+            <div className="rise mt-4">
+              <label className="label" htmlFor="ownName">{t.dash.yourName}</label>
+              <input id="ownName" name="ownName" className="input" required maxLength={60} autoComplete="name" />
+              <p className="mt-1.5 text-xs font-semibold text-muted">{t.dash.soloHint}</p>
+            </div>
+          )}
+        </fieldset>
+      )}
 
       {withDeposit && (
         <fieldset className="rounded-3xl bg-paper p-5">
