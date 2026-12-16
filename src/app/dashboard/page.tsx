@@ -59,6 +59,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   return (
     <div className="space-y-10">
+      {ctx.isOwner && shop.lat == null && (
+        <section className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-accent bg-accent-soft p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h2 className="font-display text-[1.625rem] leading-tight text-accent">{t.dash.pinMissingTitle}</h2>
+            <p className="mt-2 max-w-prose text-[15px] leading-relaxed">{t.dash.pinMissingText}</p>
+          </div>
+          <Link href="/dashboard/settings#location" className="btn shrink-0">{t.dash.pinMissingCta}</Link>
+        </section>
+      )}
       {needsSetup && (
         <section className="rounded-3xl bg-accent p-7 text-white sm:p-10">
           <h2 className="section-title">{t.dash.setupTitle}</h2>

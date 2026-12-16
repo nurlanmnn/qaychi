@@ -7,6 +7,7 @@ import { formatAzn } from "@/lib/money";
 import { fmt } from "@/lib/i18n/format";
 import { fold, FOLD_FROM, FOLD_TO } from "@/lib/fold";
 import { ShopSearch } from "@/components/ShopSearch";
+import { ShopResults } from "@/components/ShopResults";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { locale, t } = await getI18n();
@@ -27,7 +28,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .leftJoin(minPrice, eq(minPrice.shopId, schema.shops.id))
     .where(and(city ? eq(schema.shops.city, city) : undefined, q ? ilike(sql`translate(${schema.shops.name}, ${FOLD_FROM}, ${FOLD_TO})`, `%${fold(q).replace(/[%_\\]/g, "")}%`) : undefined))
     .orderBy(sql`${minPrice.min} is null`, schema.shops.createdAt)
-    .limit(60);
+    .limit(200);
 
   return (
     <div className="space-y-16 sm:space-y-24">
@@ -40,24 +41,20 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <ShopSearch t={t} city={city} q={q} options={[{ value: "", label: t.home.allCities, search: t.home.allCities }, ...cityOptions(locale)]}>
           <h2 className="sr-only">{t.home.results}</h2>
           <p role="status" className="sr-only">{`${t.home.results}: ${shops.length}`}</p>
-          {shops.length === 0 ? (
-            <p className="border-t border-line pt-10 text-center text-muted">{q ? t.home.noMatch : t.home.empty}</p>
-          ) : (
-            <ul className="directory grid sm:grid-cols-2 lg:grid-cols-3">
-              {shops.map(({ shop, minPrice }) => (
-                <li key={shop.id}>
-                  <Link href={`/s/${shop.slug}`} className="group block h-full py-7">
-                    <span className="block font-display text-[1.625rem] font-medium leading-snug transition-colors duration-300 group-hover:text-accent">{shop.name}</span>
-                    <span className="mt-1.5 block text-[15px] text-muted">
-                      {regionName(shop.city, locale)}
-                      {shop.address ? `, ${shop.address}` : ""}
-                    </span>
-                    {minPrice != null && <span className="mt-4 block text-[15px] font-medium text-accent">{fmt(t.home.from, { price: formatAzn(minPrice) })}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ShopResults
+            t={t}
+            locale={locale}
+            emptyText={q ? t.home.noMatch : t.home.empty}
+            shops={shops.map(({ shop, minPrice }) => ({
+              id: shop.id,
+              slug: shop.slug,
+              name: shop.name,
+              place: `${regionName(shop.city, locale)}${shop.address ? `, ${shop.address}` : ""}`,
+              lat: shop.lat,
+              lng: shop.lng,
+              price: minPrice != null ? fmt(t.home.from, { price: formatAzn(minPrice) }) : null,
+            }))}
+          />
         </ShopSearch>
       </div>
 

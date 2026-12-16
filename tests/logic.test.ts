@@ -56,7 +56,7 @@ test("regions have unique slugs", () => {
   assert.ok(slugs.includes("baku") && slugs.includes("ganja") && slugs.includes("nakhchivan"));
 });
 
-import { parseLatLng, directionsUrl, inAzerbaijan } from "../src/lib/geo";
+import { parseLatLng, directionsUrl, inAzerbaijan, distanceKm } from "../src/lib/geo";
 
 test("map pin: empty means no pin, Azerbaijan only, rounded", () => {
   assert.equal(parseLatLng("", ""), null);
@@ -73,4 +73,11 @@ test("directions links open the right app", () => {
   assert.equal(directionsUrl("google", 40.4, 49.8), "https://www.google.com/maps/dir/?api=1&destination=40.4,49.8");
   assert.equal(directionsUrl("waze", 40.4, 49.8), "https://waze.com/ul?ll=40.4,49.8&navigate=yes");
   assert.equal(directionsUrl("yandex", 40.4, 49.8), "https://yandex.com/maps/?rtext=~40.4,49.8&rtt=auto");
+});
+
+test("distance between two points in km", () => {
+  // Baku to Gəncə is about 300 km in a straight line.
+  const d = distanceKm({ lat: 40.4093, lng: 49.8671 }, { lat: 40.6828, lng: 46.3606 });
+  assert.ok(d > 290 && d < 305, String(d));
+  assert.equal(distanceKm({ lat: 40, lng: 49 }, { lat: 40, lng: 49 }), 0);
 });

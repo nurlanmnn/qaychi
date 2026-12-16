@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Dict } from "@/lib/i18n/az";
-import { AZ_CENTER, inAzerbaijan } from "@/lib/geo";
+import { AZ_CENTER, distanceKm, inAzerbaijan } from "@/lib/geo";
+import { fmt } from "@/lib/i18n/format";
 import { geocodeAddressAction } from "@/app/dashboard/geo-actions";
 import { loadMaplibre, pinElement, mapLocale, MAP_STYLE, type MlMap, type Marker } from "./maplibre";
 
@@ -11,11 +12,15 @@ type Note = "found" | "cityOnly" | "notFound" | "noGps" | null;
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6;
 
+const keyOf = (place: string, p: Pin) => (p ? `${place}|${p.lat},${p.lng}` : "");
+
 /**
  * Owner sets the shop's pin: find the address, use the phone's location,
- * tap the map, or drag the pin. Writes hidden lat/lng fields for the form.
+ * tap the map, or drag the pin. Then they confirm that the pin marks the
+ * address they typed; moving the pin or editing the address asks again.
+ * Writes hidden lat/lng fields and the confirmation for the form.
  */
-export function LocationPicker({ t, initial }: { t: Dict; initial: Pin }) {
+export function LocationPicker({ t, initial, place, confirmedInitially }: { t: Dict; initial: Pin; place: string; confirmedInitially: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -23,6 +28,16 @@ export function LocationPicker({ t, initial }: { t: Dict; initial: Pin }) {
   const [pin, setPin] = useState<Pin>(initial);
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState<"find" | "gps" | null>(null);
+  const [found, setFound] = useState<Pin>(null); // where the address search put the street
+  const [confirmedFor, setConfirmedFor] = useState(confirmedInitially ? keyOf(place, initial) : "");
+  const confirmed = !!pin && confirmedFor === keyOf(place, pin);
+  const check = useRef<HTMLInputElement>(null);
+  const far = pin && found ? distanceKm(pin, found) : 0;
+
+  // The browser won't submit the form until there is a pin and it is confirmed.
+  useEffect(() => {
+    check.current?.setCustomValidity(pin ? "" : t.errors.locationRequired);
+  }, [pin, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,6 +105,7 @@ export function LocationPicker({ t, initial }: { t: Dict; initial: Pin }) {
     setBusy(null);
     if (!hit) return setNote("notFound");
     setNote(hit.exact ? "found" : "cityOnly");
+    setFound(hit.exact ? { lat: hit.lat, lng: hit.lng } : null);
     placeRef.current({ lat: round(hit.lat), lng: round(hit.lng) }, hit.exact ? 17 : 13);
   }
 
@@ -135,6 +151,26 @@ export function LocationPicker({ t, initial }: { t: Dict; initial: Pin }) {
       <p aria-live="polite" className={`mt-3 text-sm leading-relaxed ${note === "notFound" || note === "noGps" ? "text-bad" : "text-muted"}`}>
         {noteText ?? (pin ? `${t.dash.mapPlaced} · ${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}` : t.dash.mapEmpty)}
       </p>
+      {far > 1 && (
+        <p className="unveil note mt-3 bg-warn-soft text-warn">{fmt(t.dash.mapFar, { x: far.toFixed(1) })}</p>
+      )}
+      <label
+        className={`press mt-4 flex min-h-13 cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 text-[15px] leading-snug has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${confirmed ? "border-ok bg-ok-soft text-ok" : "border-edge bg-white hover:border-accent"}`}
+      >
+        <input
+          ref={check}
+          type="checkbox"
+          name="locationConfirmed"
+          required
+          checked={confirmed}
+          onChange={(e) => setConfirmedFor(e.target.checked ? keyOf(place, pin) : "")}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-ok"
+        />
+        <span>
+          {t.dash.mapConfirm}
+          {place && <span className="mt-0.5 block font-medium">{place}</span>}
+        </span>
+      </label>
     </div>
   );
 }
