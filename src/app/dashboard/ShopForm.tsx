@@ -74,29 +74,33 @@ export function ShopForm({
       </div>
 
       {withDeposit && (
-        <fieldset className="rounded-xl border border-line p-4">
-          <legend className="px-1 font-semibold">{t.dash.depositTitle}</legend>
-          <p className="mb-3 text-sm text-muted">{t.dash.depositText}</p>
-          <div className="space-y-2">
+        <fieldset className="rounded-3xl bg-paper p-5">
+          <legend className="sr-only">{t.dash.depositTitle}</legend>
+          <p aria-hidden className="text-lg font-black">{t.dash.depositTitle}</p>
+          <p className="mb-4 mt-1 text-sm font-semibold text-muted">{t.dash.depositText}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
             {(["off", "fixed", "percent", "full"] as const).map((m) => (
-              <label key={m} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="depositMode" value={m} checked={mode === m} onChange={() => setMode(m)} className="accent-accent" />
+              <label
+                key={m}
+                className={`press flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${mode === m ? "border-accent bg-white text-accent" : "border-transparent bg-white hover:border-line"}`}
+              >
+                <input type="radio" name="depositMode" value={m} checked={mode === m} onChange={() => setMode(m)} className="h-4 w-4 accent-accent" />
                 {t.dash.depositModes[m]}
               </label>
             ))}
           </div>
           {(mode === "fixed" || mode === "percent") && (
-            <div className="mt-3 max-w-48">
+            <div className="rise mt-4 max-w-56">
               <label className="label" htmlFor="depositValue">{t.dash.depositValue}</label>
               <input id="depositValue" name="depositValue" className="input" inputMode="decimal" defaultValue={initial?.depositValue} required />
-              <p className="mt-1 text-xs text-muted">{t.dash.depositHint}</p>
+              <p className="mt-1.5 text-xs font-semibold text-muted">{t.dash.depositHint}</p>
             </div>
           )}
         </fieldset>
       )}
 
-      {errorText && <p className="text-sm text-bad">{errorText}</p>}
-      {saved && !state && <p className="text-sm text-ok">{t.common.saved}</p>}
+      {errorText && <p className="rounded-2xl bg-bad/10 px-4 py-2.5 text-sm font-bold text-bad">{errorText}</p>}
+      {saved && !state && <p className="rise rounded-2xl bg-[#dff5ec] px-4 py-2.5 text-sm font-bold text-ok">{t.common.saved}</p>}
       <button className="btn" disabled={pending}>{submitLabel}</button>
     </form>
   );

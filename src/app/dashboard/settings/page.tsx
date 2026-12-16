@@ -18,8 +18,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="card p-6">
-        <h2 className="mb-4 text-lg font-semibold">{t.dash.profile}</h2>
+      <div className="card p-6 sm:p-8">
+        <h2 className="section-title mb-5">{t.dash.profile}</h2>
         <ShopForm
           t={t}
           locale={locale}
@@ -38,14 +38,14 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
           }}
         />
       </div>
-      <div className="card self-start p-4">
-        <h2 className="mb-3 font-semibold">{t.dash.flaggedCustomers}</h2>
+      <div className="card self-start p-6">
+        <h2 className="mb-3 text-lg font-black">{t.dash.flaggedCustomers}</h2>
         {flags.length === 0 ? (
-          <p className="text-sm text-muted">{t.dash.noFlagged}</p>
+          <p className="text-sm font-semibold text-muted">{t.dash.noFlagged}</p>
         ) : (
           <ul className="space-y-2">
             {flags.map((f) => (
-              <li key={f.phone} className="flex items-center justify-between gap-2 text-sm">
+              <li key={f.phone} className="flex items-center justify-between gap-2 rounded-2xl bg-paper py-2 pl-4 pr-2 text-sm font-bold">
                 <span>
                   {formatAzPhone(f.phone)} <span className="text-muted">· {f.noShows} {t.dash.noShows}</span>
                 </span>

@@ -31,13 +31,21 @@ export default async function MyBookingsPage() {
   const past = rows.filter((r) => !upcoming.includes(r));
 
   const Item = ({ r, canCancel }: { r: (typeof rows)[number]; canCancel: boolean }) => (
-    <li className="card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-      <div className="text-sm">
-        <Link href={`/s/${r.shopSlug}`} className="font-semibold hover:text-accent">{r.shopName}</Link>
-        <div>
-          {formatDay(utcToBaku(r.a.startsAt).date, locale)}, {bakuHhmm(r.a.startsAt)} · {r.serviceName} · {r.barberName}
+    <li className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+      <div className="flex items-center gap-4">
+        <span className="flex w-16 shrink-0 flex-col items-center rounded-[20px] bg-accent-soft py-2 text-accent">
+          <span className="text-lg font-black leading-tight tabular-nums">{bakuHhmm(r.a.startsAt)}</span>
+        </span>
+        <div className="min-w-0">
+          <Link href={`/s/${r.shopSlug}`} className="text-[17px] font-extrabold hover:text-accent">{r.shopName}</Link>
+          <div className="text-sm font-semibold text-muted">
+            {formatDay(utcToBaku(r.a.startsAt).date, locale)}, {r.serviceName}, {r.barberName}
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-black">{formatAzn(r.a.price)}</span>
+            <StatusPill status={r.a.status} label={t.status[r.a.status]} />
+          </div>
         </div>
-        <div className="text-muted">{formatAzn(r.a.price)} · {t.status[r.a.status]}</div>
       </div>
       <div className="flex gap-2">
         {r.a.status === "pending_payment" && <Link href={`/pay/${r.a.id}`} className="btn btn-sm">{t.booking.payDeposit}</Link>}
@@ -52,21 +60,32 @@ export default async function MyBookingsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      <h1 className="text-2xl font-bold">{t.me.title}</h1>
-      {rows.length === 0 && <p className="text-muted">{t.me.empty}</p>}
+    <div className="mx-auto max-w-2xl space-y-8 pt-4">
+      <h1 className="text-4xl font-black tracking-tight">{t.me.title}</h1>
+      {rows.length === 0 && (
+        <div className="card p-8 text-center">
+          <p className="font-semibold text-muted">{t.me.empty}</p>
+          <Link href="/" className="btn mt-5">{t.home.search}</Link>
+        </div>
+      )}
       {upcoming.length > 0 && (
         <section>
-          <h2 className="mb-3 font-semibold">{t.me.upcoming}</h2>
-          <ul className="space-y-2">{upcoming.map((r) => <Item key={r.a.id} r={r} canCancel />)}</ul>
+          <h2 className="section-title mb-3 px-1">{t.me.upcoming}</h2>
+          <ul className="space-y-3">{upcoming.map((r) => <Item key={r.a.id} r={r} canCancel />)}</ul>
         </section>
       )}
       {past.length > 0 && (
         <section>
-          <h2 className="mb-3 font-semibold text-muted">{t.me.past}</h2>
-          <ul className="space-y-2 opacity-80">{past.map((r) => <Item key={r.a.id} r={r} canCancel={false} />)}</ul>
+          <h2 className="section-title mb-3 px-1 text-muted">{t.me.past}</h2>
+          <ul className="space-y-3 opacity-75">{past.map((r) => <Item key={r.a.id} r={r} canCancel={false} />)}</ul>
         </section>
       )}
     </div>
   );
+}
+
+function StatusPill({ status, label }: { status: string; label: string }) {
+  const color =
+    status === "completed" ? "bg-[#dff5ec] text-ok" : status === "no_show" || status === "cancelled" ? "bg-bad/10 text-bad" : status === "pending_payment" ? "bg-[#fff0d9] text-warn" : "bg-accent-soft text-accent";
+  return <span className={`pill ${color}`}>{label}</span>;
 }
