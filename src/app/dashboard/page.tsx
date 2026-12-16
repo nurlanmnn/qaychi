@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { and, asc, eq, gte, lt, ne } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getStaffContext } from "@/lib/access";
@@ -13,6 +14,8 @@ import { ShopForm } from "./ShopForm";
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const ctx = await getStaffContext();
+  // The layout redirects too, but pages render alongside it, so check here as well.
+  if (!ctx.phone) redirect("/login?next=/dashboard");
   const { locale, t } = await getI18n();
 
   if (!ctx.shop) {
@@ -21,7 +24,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <h1 className="text-4xl font-black tracking-tight">{t.dash.createShop}</h1>
         <p className="mb-6 mt-2 font-semibold text-muted">{t.dash.createShopText}</p>
         <p className="mb-6 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-muted">
-          {fmt(t.dash.barberNotLinked, { phone: formatAzPhone(ctx.phone!) })}
+          {fmt(t.dash.barberNotLinked, { phone: formatAzPhone(ctx.phone) })}
         </p>
         <div className="card rise p-6 sm:p-8">
           <ShopForm t={t} locale={locale} action={createShopAction} withTeam submitLabel={t.dash.createShop} />
