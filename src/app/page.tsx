@@ -30,41 +30,65 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const sortedRegions = regionsSorted(locale);
 
   return (
-    <div className="space-y-10">
-      <section className="rounded-2xl bg-ink px-6 py-10 text-white sm:px-10 sm:py-14">
-        <h1 className="max-w-xl text-3xl font-bold leading-tight sm:text-4xl">{t.home.title}</h1>
-        <p className="mt-3 max-w-xl text-white/70">{t.home.subtitle}</p>
-        <form className="mt-6 flex flex-col gap-2 sm:flex-row" action="/">
-          <select name="city" defaultValue={city} className="input text-ink sm:max-w-56" aria-label={t.common.city}>
+    <div className="space-y-14">
+      <section className="pt-8 text-center sm:pt-14">
+        <h1 className="mx-auto max-w-2xl text-[2.5rem] font-black leading-[1.05] tracking-tight text-balance sm:text-6xl">{t.home.title}</h1>
+        <p className="mx-auto mt-4 max-w-md text-lg font-semibold text-muted text-pretty">{t.home.subtitle}</p>
+        <form
+          className="mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-[32px] bg-white p-2 shadow-[0_20px_50px_-24px_rgb(60_40_140/0.35)] sm:flex-row sm:rounded-full"
+          action="/"
+        >
+          <select
+            name="city"
+            defaultValue={city}
+            className="press rounded-full bg-paper px-5 py-3 text-[15px] font-bold outline-none sm:max-w-52"
+            aria-label={t.common.city}
+          >
             <option value="">{t.home.allCities}</option>
             {sortedRegions.map((r) => (
               <option key={r.slug} value={r.slug}>{r[locale]}</option>
             ))}
           </select>
-          <input name="q" defaultValue={q} placeholder={t.home.searchPlaceholder} className="input text-ink" />
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder={t.home.searchPlaceholder}
+            aria-label={t.home.searchPlaceholder}
+            className="min-w-0 flex-1 rounded-full px-5 py-3 text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted/70"
+          />
           <button className="btn shrink-0">{t.home.search}</button>
         </form>
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-semibold">{t.home.results}</h2>
+        <h2 className="section-title mb-5">{t.home.results}</h2>
         {shops.length === 0 ? (
-          <p className="text-muted">{t.home.empty}</p>
+          <p className="card p-8 text-center font-semibold text-muted">{t.home.empty}</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {shops.map(({ shop, minPrice }) => (
               <li key={shop.id}>
-                <Link href={`/s/${shop.slug}`} className="card block h-full p-5 transition hover:border-ink">
-                  <div className="font-semibold">{shop.name}</div>
-                  <div className="mt-1 text-sm text-muted">
-                    {regionName(shop.city, locale)}
-                    {shop.address ? ` · ${shop.address}` : ""}
-                  </div>
-                  {minPrice != null && (
-                    <div className="mt-3 text-sm">
-                      {fmt(t.home.from, { price: formatAzn(minPrice) })}
-                    </div>
-                  )}
+                <Link
+                  href={`/s/${shop.slug}`}
+                  className="card press flex h-full items-center gap-4 p-4 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-20px_rgb(60_40_140/0.35)]"
+                >
+                  <span
+                    aria-hidden
+                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] text-2xl font-black"
+                    style={tint(shop.id)}
+                  >
+                    {shop.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[17px] font-extrabold">{shop.name}</span>
+                    <span className="mt-0.5 block truncate text-sm font-semibold text-muted">
+                      {regionName(shop.city, locale)}
+                      {shop.address ? `, ${shop.address}` : ""}
+                    </span>
+                    {minPrice != null && (
+                      <span className="pill mt-2 bg-accent-soft text-accent">{fmt(t.home.from, { price: formatAzn(minPrice) })}</span>
+                    )}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -72,13 +96,28 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         )}
       </section>
 
-      <section className="card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+      <section className="flex flex-col items-start justify-between gap-5 rounded-[32px] bg-ink p-7 text-white sm:flex-row sm:items-center sm:p-9">
         <div>
-          <h2 className="text-lg font-semibold">{t.home.ownerCta}</h2>
-          <p className="mt-1 text-sm text-muted">{t.home.ownerCtaText}</p>
+          <h2 className="text-2xl font-black tracking-tight">{t.home.ownerCta}</h2>
+          <p className="mt-1 max-w-md font-semibold text-white/70">{t.home.ownerCtaText}</p>
         </div>
-        <Link href="/dashboard" className="btn shrink-0">{t.home.startFree}</Link>
+        <Link href="/dashboard" className="press inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-6 font-extrabold text-ink hover:bg-accent-soft">
+          {t.home.startFree}
+        </Link>
       </section>
     </div>
   );
+}
+
+/** Soft pastel tile per shop, picked from the id so it stays the same. */
+const TINTS = [
+  ["#ece7ff", "#4b2fc0"],
+  ["#ffe6ef", "#a3164a"],
+  ["#dff5ec", "#14684a"],
+  ["#fff0d9", "#8a4d00"],
+  ["#e1f0ff", "#1f5aa6"],
+];
+function tint(id: number) {
+  const [bg, fg] = TINTS[id % TINTS.length];
+  return { background: bg, color: fg };
 }

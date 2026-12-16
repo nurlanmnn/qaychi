@@ -1,46 +1,114 @@
 @import "tailwindcss";
 
+/*
+ * Pambıq theme: lavender-white ground, soft white surfaces, violet accent,
+ * very round shapes and springy press feedback.
+ */
 @theme inline {
-  --font-sans: var(--font-inter);
-  --color-paper: #faf7f2;
-  --color-ink: #1c1917;
-  --color-muted: #6b625b;
-  --color-line: #e7e0d6;
-  --color-accent: #b4532a;
-  --color-accent-dark: #8f3f1e;
-  --color-ok: #2f7d4f;
-  --color-warn: #b7791f;
-  --color-bad: #b42318;
+  --font-sans: var(--font-nunito);
+  --color-paper: #f3f1f8;
+  --color-ink: #1c1a26;
+  --color-muted: #625e73;
+  --color-line: #e6e2f0;
+  --color-accent: #6a4ce0;
+  --color-accent-dark: #5536c9;
+  --color-accent-soft: #ece7ff;
+  --color-ok: #1f7a4d;
+  --color-warn: #9a5b00;
+  --color-bad: #c0263e;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+  font-feature-settings: "tnum" 0;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Everything you can press shrinks a little and springs back. */
+@utility press {
+  transition:
+    transform 0.45s var(--ease-spring),
+    background-color 0.3s var(--ease-smooth),
+    border-color 0.3s var(--ease-smooth),
+    color 0.3s var(--ease-smooth),
+    box-shadow 0.3s var(--ease-smooth),
+    opacity 0.3s var(--ease-smooth);
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+    transition-duration: 0.12s;
+  }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50;
+    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgb(106_76_224/0.6)] hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition hover:border-ink disabled:opacity-50;
+    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-[15px] font-bold text-ink hover:border-accent/40 hover:text-accent disabled:opacity-40;
   }
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply min-h-9 px-4 py-1.5 text-[13px];
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20;
+    @apply w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px] font-semibold outline-none transition-[border-color,box-shadow] duration-300 placeholder:font-normal placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/15;
   }
   .label {
-    @apply mb-1 block text-sm font-medium;
+    @apply mb-1.5 block text-sm font-bold;
   }
   .card {
-    @apply rounded-xl border border-line bg-white;
+    @apply rounded-[28px] bg-white shadow-[0_1px_2px_rgb(28_26_38/0.04),0_12px_32px_-16px_rgb(60_40_140/0.18)];
   }
   .chip {
-    @apply rounded-lg border border-line bg-white px-3 py-2 text-sm transition hover:border-ink;
+    @apply press rounded-2xl border border-line bg-white px-4 py-2.5 text-[15px] font-bold text-ink hover:border-accent/40;
   }
   .chip-on {
-    @apply border-accent bg-accent text-white hover:border-accent;
+    @apply border-accent bg-accent text-white shadow-[0_8px_18px_-10px_rgb(106_76_224/0.8)] hover:border-accent;
+  }
+  .pill {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold;
+  }
+  .section-title {
+    @apply text-xl font-black tracking-tight;
+  }
+}
+
+/* One reveal: a step of the booking flow rises into place when it appears. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.55s var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+  .rise {
+    animation: none;
   }
 }

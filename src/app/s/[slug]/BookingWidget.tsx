@@ -79,17 +79,23 @@ export function BookingWidget(props: {
   if (done) {
     if (done.payUrl) {
       return (
-        <div className="card space-y-4 p-5">
-          <p>{fmt(t.booking.depositRequired, { amount: formatAzn(done.depositAmount) })}</p>
-          <p className="text-sm text-muted">{t.booking.payWithin}</p>
+        <div className="card rise space-y-4 p-6">
+          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#fff0d9] text-warn">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18" /></svg>
+          </span>
+          <p className="text-lg font-extrabold">{fmt(t.booking.depositRequired, { amount: formatAzn(done.depositAmount) })}</p>
+          <p className="font-semibold text-muted">{t.booking.payWithin}</p>
           <Link href={done.payUrl} className="btn w-full">{t.booking.payDeposit}</Link>
         </div>
       );
     }
     return (
-      <div className="card space-y-3 p-5">
-        <h3 className="text-lg font-semibold text-ok">{t.booking.confirmed}</h3>
-        <p className="text-sm">
+      <div className="card rise space-y-4 p-6 text-center">
+        <span aria-hidden className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#dff5ec] text-ok">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </span>
+        <h3 className="text-2xl font-black">{t.booking.confirmed}</h3>
+        <p className="font-semibold text-muted">
           {fmt(t.booking.confirmedText, { shop: shop.name, date: formatDay(date, locale), time: minutesToHhmm(startMin ?? 0) })}
         </p>
         <Link href="/me" className="btn-ghost w-full">{t.booking.myBookings}</Link>
@@ -98,20 +104,34 @@ export function BookingWidget(props: {
   }
 
   return (
-    <div className="card space-y-5 p-5">
+    <div className="card space-y-6 p-5 sm:p-6">
       <Step title={t.booking.chooseService}>
-        <div className="space-y-2">
-          {services.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setServiceId(s.id)}
-              className={`chip flex w-full justify-between text-left ${s.id === serviceId ? "chip-on" : ""}`}
-            >
-              <span>{s.name} · {s.durationMin} {t.common.minutes}</span>
-              <span className="font-semibold">{formatAzn(s.price)}</span>
-            </button>
-          ))}
+        <div className="overflow-hidden rounded-3xl border border-line" role="radiogroup" aria-label={t.booking.chooseService}>
+          {services.map((s, i) => {
+            const on = s.id === serviceId;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setServiceId(s.id)}
+                className={`press flex w-full items-center gap-3 px-4 py-3.5 text-left ${i ? "border-t border-line" : ""} ${on ? "bg-accent-soft/70" : "bg-white hover:bg-paper"}`}
+              >
+                <span
+                  aria-hidden
+                  className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300 ${on ? "border-accent bg-accent" : "border-line"}`}
+                >
+                  <span className={`h-2 w-2 rounded-full bg-white transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${on ? "scale-100" : "scale-0"}`} />
+                </span>
+                <span className="flex-1">
+                  <span className="block font-extrabold">{s.name}</span>
+                  <span className="block text-sm font-semibold text-muted">{s.durationMin} {t.common.minutes}</span>
+                </span>
+                <span className="font-black">{formatAzn(s.price)}</span>
+              </button>
+            );
+          })}
         </div>
       </Step>
 
@@ -119,12 +139,12 @@ export function BookingWidget(props: {
         <Step title={t.booking.chooseBarber}>
           <div className="flex flex-wrap gap-2">
             {barbers.length > 1 && (
-              <button type="button" onClick={() => setBarberId(null)} className={`chip ${barberId === null ? "chip-on" : ""}`}>
+              <button type="button" onClick={() => setBarberId(null)} aria-pressed={barberId === null} className={`chip rounded-full ${barberId === null ? "chip-on" : ""}`}>
                 {t.booking.anyBarber}
               </button>
             )}
             {barbers.map((b) => (
-              <button key={b.id} type="button" onClick={() => setBarberId(b.id)} className={`chip ${barberId === b.id ? "chip-on" : ""}`}>
+              <button key={b.id} type="button" onClick={() => setBarberId(b.id)} aria-pressed={barberId === b.id} className={`chip rounded-full ${barberId === b.id ? "chip-on" : ""}`}>
                 {b.name}
               </button>
             ))}
@@ -134,28 +154,39 @@ export function BookingWidget(props: {
 
       {service && barberId !== undefined && (
         <Step title={t.booking.chooseDate}>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6">
             {days.map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDate(d)}
-                className={`chip flex min-w-14 flex-col items-center py-1.5 ${d === date ? "chip-on" : ""}`}
+                aria-pressed={d === date}
+                className={`chip flex w-[52px] shrink-0 snap-start flex-col items-center gap-0.5 rounded-full px-0 py-2.5 ${d === date ? "chip-on" : ""}`}
               >
-                <span className="text-[11px] opacity-80">{t.weekdaysShort[weekdayOf(d)]}</span>
-                <span className="font-semibold">{Number(d.slice(8))}</span>
+                <span className="text-[11px] font-bold opacity-75">{t.weekdaysShort[weekdayOf(d)]}</span>
+                <span className="text-lg font-black leading-none">{Number(d.slice(8))}</span>
               </button>
             ))}
           </div>
-          <div className="mt-3">
+          <div className="mt-4">
             {slots === null ? (
-              <div className="h-10 animate-pulse rounded-lg bg-line/60" />
+              <div className="grid grid-cols-4 gap-2" aria-hidden>
+                {Array.from({ length: 8 }, (_, i) => (
+                  <div key={i} className="h-11 animate-pulse rounded-2xl bg-paper" />
+                ))}
+              </div>
             ) : slots.length === 0 ? (
-              <p className="text-sm text-muted">{t.booking.noSlots}</p>
+              <p className="rounded-2xl bg-paper p-4 text-center text-sm font-semibold text-muted">{t.booking.noSlots}</p>
             ) : (
-              <div className="grid grid-cols-4 gap-2">
+              <div key={slotKey} className="rise grid max-h-64 grid-cols-4 gap-2 overflow-y-auto p-0.5">
                 {slots.map((m) => (
-                  <button key={m} type="button" onClick={() => setStartMin(m)} className={`chip px-0 ${m === startMin ? "chip-on" : ""}`}>
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setStartMin(m)}
+                    aria-pressed={m === startMin}
+                    className={`chip px-0 tabular-nums ${m === startMin ? "chip-on" : ""}`}
+                  >
                     {minutesToHhmm(m)}
                   </button>
                 ))}
@@ -167,18 +198,21 @@ export function BookingWidget(props: {
 
       {service && startMin != null && (
         <Step title={t.booking.yourDetails}>
-          <div className="mb-3 rounded-lg bg-paper p-3 text-sm">
-            <div className="font-medium">{service.name} · {formatAzn(service.price)}</div>
-            <div className="text-muted">
+          <div className="mb-4 rounded-3xl bg-accent-soft/70 p-4">
+            <div className="flex items-baseline justify-between gap-2 font-black">
+              <span>{service.name}</span>
+              <span>{formatAzn(service.price)}</span>
+            </div>
+            <div className="mt-0.5 text-sm font-semibold text-accent-dark">
               {formatDay(date, locale)}, {minutesToHhmm(startMin)}
-              {barberId ? ` · ${barbers.find((b) => b.id === barberId)?.name}` : ""}
+              {barberId ? `, ${barbers.find((b) => b.id === barberId)?.name}` : ""}
             </div>
           </div>
           <label className="label" htmlFor="bname">
-            {t.booking.yourName} <span className="font-normal text-muted">({t.common.optional})</span>
+            {t.booking.yourName} <span className="font-semibold text-muted">({t.common.optional})</span>
           </label>
-          <input id="bname" className="input mb-3" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-          {error && <p className="mb-2 text-sm text-bad">{error}</p>}
+          <input id="bname" className="input mb-4" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+          {error && <p className="mb-3 rounded-2xl bg-bad/10 px-4 py-2.5 text-sm font-bold text-bad">{error}</p>}
           {loggedIn ? (
             <button type="button" className="btn w-full" onClick={book} disabled={pending}>{t.booking.confirm}</button>
           ) : (
@@ -199,8 +233,8 @@ export function BookingWidget(props: {
 
 function Step({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
-      <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{title}</h3>
+    <div className="rise">
+      <h3 className="mb-3 text-[17px] font-black tracking-tight">{title}</h3>
       {children}
     </div>
   );
