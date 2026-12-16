@@ -20,15 +20,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   if (!ctx.shop) {
     return (
-      <div className="mx-auto max-w-xl pt-4">
-        <h1 className="text-4xl font-black tracking-tight">{t.dash.createShop}</h1>
-        <p className="mb-6 mt-2 font-semibold text-muted">{t.dash.createShopText}</p>
-        <p className="mb-6 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-muted">
-          {fmt(t.dash.barberNotLinked, { phone: formatAzPhone(ctx.phone) })}
-        </p>
-        <div className="card rise p-6 sm:p-8">
-          <ShopForm t={t} locale={locale} action={createShopAction} withTeam submitLabel={t.dash.createShop} />
-        </div>
+      <div className="mx-auto max-w-2xl">
+        <h1 className="title">{t.dash.createShop}</h1>
+        <p className="mt-3 text-[17px] leading-relaxed text-muted">{t.dash.createShopText}</p>
+        <p className="note mb-10 mt-6 bg-wash text-muted">{fmt(t.dash.barberNotLinked, { phone: formatAzPhone(ctx.phone) })}</p>
+        <ShopForm t={t} locale={locale} action={createShopAction} withTeam submitLabel={t.dash.createShop} />
       </div>
     );
   }
@@ -62,108 +58,108 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const needsSetup = ctx.isOwner && (barberCount === 0 || serviceCount === 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {needsSetup && (
-        <div className="rounded-[28px] bg-accent p-6 text-white">
-          <h2 className="text-xl font-black">{t.dash.setupTitle}</h2>
-          <ol className="mt-4 space-y-2">
+        <section className="rounded-3xl bg-accent p-7 text-white sm:p-10">
+          <h2 className="section-title">{t.dash.setupTitle}</h2>
+          <ol className="mt-5">
             {[
               { href: "/dashboard/services", label: t.dash.setupServices, done: serviceCount > 0 },
               { href: "/dashboard/barbers", label: t.dash.setupBarbers, done: barberCount > 0 },
               { href: "/dashboard/hours", label: t.dash.setupHours, done: false },
             ].map((s, i) => (
-              <li key={s.href}>
-                <Link
-                  href={s.href}
-                  className={`press flex items-center gap-3 rounded-2xl px-4 py-3 font-bold ${s.done ? "bg-white/10 text-white/60 line-through" : "bg-white text-ink hover:bg-accent-soft"}`}
-                >
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black ${s.done ? "bg-white/20" : "bg-accent-soft text-accent"}`}>
-                    {s.done ? "✓" : i + 1}
+              <li key={s.href} className="border-t border-white/25">
+                <Link href={s.href} className={`flex min-h-16 items-center gap-5 py-3 focus-visible:outline-white ${s.done ? "text-[#dcb9c6] line-through" : "underline-offset-4 hover:underline"}`}>
+                  <span className="w-6 shrink-0 font-display text-2xl leading-none">
+                    {s.done ? <Icon d="M5 12.5l4.5 4.5L19 7.5" /> : i + 1}
                   </span>
-                  {s.label}
+                  <span className="flex-1">{s.label}</span>
+                  {!s.done && <Icon d={RIGHT} />}
                 </Link>
               </li>
             ))}
           </ol>
-        </div>
+        </section>
       )}
 
-      <div className="flex items-center justify-between gap-2">
-        <Link href={`/dashboard?date=${addDays(date, -1)}`} className="btn-ghost h-12 w-12 px-0" aria-label={t.dash.prevDay}>
-          <Chevron dir="left" />
-        </Link>
-        <div className="text-center">
-          <div className="text-xl font-black">{formatDay(date, locale)}</div>
-          <div className="text-sm font-bold text-muted">{date === bakuToday() ? t.dash.today : t.weekdays[weekdayOf(date)]}</div>
+      <section>
+        <div className="flex items-center justify-between gap-4 pb-6">
+          <div>
+            <h2 className="section-title">
+              {t.weekdays[weekdayOf(date)]}, <span className="whitespace-nowrap">{formatDay(date, locale)}</span>
+            </h2>
+            {date === bakuToday() && <p className="mt-1 text-[15px] text-muted">{t.dash.today}</p>}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Link href={`/dashboard?date=${addDays(date, -1)}`} className="btn-ghost h-12 w-12 px-0" aria-label={t.dash.prevDay}>
+              <Icon d={LEFT} />
+            </Link>
+            <Link href={`/dashboard?date=${addDays(date, 1)}`} className="btn-ghost h-12 w-12 px-0" aria-label={t.dash.nextDay}>
+              <Icon d={RIGHT} />
+            </Link>
+          </div>
         </div>
-        <Link href={`/dashboard?date=${addDays(date, 1)}`} className="btn-ghost h-12 w-12 px-0" aria-label={t.dash.nextDay}>
-          <Chevron dir="right" />
-        </Link>
-      </div>
 
-      {appts.length === 0 ? (
-        <p className="card p-10 text-center font-semibold text-muted">{t.dash.noAppointments}</p>
-      ) : (
-        <ul className="space-y-3">
-          {appts.map(({ a, serviceName, barberName }) => (
-            <li key={a.id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex gap-4">
-                <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-[20px] bg-accent-soft text-lg font-black tabular-nums text-accent">{bakuHhmm(a.startsAt)}</div>
-                <div className="text-sm font-semibold">
-                  <div className="text-base font-extrabold">
-                    {a.customerName || formatAzPhone(a.customerPhone)}
-                    {flagged.has(a.customerPhone) && (
-                      <span className="pill ml-2 bg-bad/10 text-bad">{t.dash.flagged}</span>
-                    )}
-                  </div>
-                  <a href={`tel:${a.customerPhone}`} className="text-muted hover:text-ink">{formatAzPhone(a.customerPhone)}</a>
+        {appts.length === 0 ? (
+          <p className="border-t border-line py-10 text-[17px] text-muted">{t.dash.noAppointments}</p>
+        ) : (
+          <ul className="border-t border-line">
+            {appts.map(({ a, serviceName, barberName }) => (
+              <li key={a.id} className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 border-b border-line py-5 lg:grid-cols-[6.5rem_1.1fr_1fr_auto] lg:items-center lg:gap-x-8">
+                <div className="font-display text-[1.75rem] leading-tight tracking-[-0.01em]">{bakuHhmm(a.startsAt)}</div>
+                <div className="min-w-0">
+                  <div className="font-medium">{a.customerName || formatAzPhone(a.customerPhone)}</div>
+                  {a.customerName && <a href={`tel:${a.customerPhone}`} className="text-[15px] text-muted transition-colors duration-300 hover:text-accent">{formatAzPhone(a.customerPhone)}</a>}
+                  {flagged.has(a.customerPhone) && <div className="text-sm font-medium text-bad">{t.dash.flagged}</div>}
+                </div>
+                <div className="col-start-2 text-[15px] lg:col-start-auto">
+                  <div>{serviceName}, {formatAzn(a.price)}</div>
                   <div className="text-muted">
-                    {serviceName} · {barberName} · {formatAzn(a.price)}
-                    {a.depositAmount > 0 && ` · ${a.depositPaidAt ? "✓" : "…"} ${formatAzn(a.depositAmount)}`}
+                    {barberName}
+                    {a.depositAmount > 0 && `, ${t.pay.title.toLocaleLowerCase(locale)} ${formatAzn(a.depositAmount)}${a.depositPaidAt ? "" : " …"}`}
                   </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={a.status} label={t.status[a.status]} />
-                {a.status === "booked" ? (
-                  <>
-                    <StatusButton id={a.id} date={date} status="completed" label={t.dash.markCompleted} />
-                    <StatusButton id={a.id} date={date} status="no_show" label={t.dash.markNoShow} danger />
-                    <StatusButton id={a.id} date={date} status="cancelled" label={t.dash.cancelAppt} />
-                  </>
-                ) : a.status === "completed" || a.status === "no_show" ? (
-                  <StatusButton id={a.id} date={date} status="booked" label={t.dash.undo} />
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+                <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:justify-end">
+                  {a.status === "booked" ? (
+                    <>
+                      <StatusButton id={a.id} date={date} status="completed" label={t.dash.markCompleted} />
+                      <StatusButton id={a.id} date={date} status="no_show" label={t.dash.markNoShow} danger />
+                      <StatusButton id={a.id} date={date} status="cancelled" label={t.dash.cancelAppt} quiet />
+                    </>
+                  ) : (
+                    <>
+                      <span className={`text-sm font-medium ${a.status === "completed" ? "text-ok" : a.status === "no_show" ? "text-bad" : "text-warn"}`}>{t.status[a.status]}</span>
+                      {a.status !== "pending_payment" && <StatusButton id={a.id} date={date} status="booked" label={t.dash.undo} quiet />}
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
 
-function StatusButton({ id, date, status, label, danger }: { id: number; date: string; status: string; label: string; danger?: boolean }) {
+function StatusButton({ id, date, status, label, danger, quiet }: { id: number; date: string; status: string; label: string; danger?: boolean; quiet?: boolean }) {
   return (
     <form action={setAppointmentStatusAction}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="status" value={status} />
-      <button className={`btn-ghost btn-sm ${danger ? "text-bad hover:border-bad/40 hover:text-bad" : ""}`}>{label}</button>
+      <button className={`btn-ghost btn-sm ${danger ? "text-bad hover:border-bad hover:text-bad" : ""} ${quiet ? "border-transparent text-muted" : ""}`}>{label}</button>
     </form>
   );
 }
 
-function StatusBadge({ status, label }: { status: string; label: string }) {
-  const color =
-    status === "completed" ? "bg-[#dff5ec] text-ok" : status === "no_show" ? "bg-bad/10 text-bad" : status === "pending_payment" ? "bg-[#fff0d9] text-warn" : "bg-accent-soft text-accent";
-  return <span className={`pill ${color}`}>{label}</span>;
-}
+const LEFT = "M15 5l-7 7 7 7";
+const RIGHT = "M9 5l7 7-7 7";
 
-function Chevron({ dir }: { dir: "left" | "right" }) {
+function Icon({ d }: { d: string }) {
   return (
-    <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d={dir === "left" ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"} />
+    <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
     </svg>
   );
 }

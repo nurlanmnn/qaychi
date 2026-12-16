@@ -71,3 +71,8 @@ export function regionsSorted(locale: Locale): Region[] {
   const rest = REGIONS.filter((r) => r.slug !== "baku").sort((a, b) => (sortKey(a[locale], locale) < sortKey(b[locale], locale) ? -1 : 1));
   return [BY_SLUG.get("baku")!, ...rest];
 }
+
+/** Regions for the city picker, findable by their name in any of the three languages. */
+export function cityOptions(locale: Locale) {
+  return regionsSorted(locale).map((r) => ({ value: r.slug, label: r[locale], search: `${r.az} ${r.en} ${r.ru}` }));
+}

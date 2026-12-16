@@ -1,117 +1,162 @@
 @import "tailwindcss";
 
 /*
- * Pambıq theme: lavender-white ground, soft white surfaces, violet accent,
- * very round shapes and springy press feedback.
+ * Silk theme: white ground, burgundy accent, hairline rules instead of
+ * shadows. Noto Serif Display carries names, dates and times from 22px up;
+ * Onest does everything smaller. Both cover Azerbaijani and Russian.
  */
 @theme inline {
-  --font-sans: var(--font-nunito);
-  --color-paper: #f3f1f8;
-  --color-ink: #1c1a26;
-  --color-muted: #625e73;
-  --color-line: #e6e2f0;
-  --color-accent: #6a4ce0;
-  --color-accent-dark: #5536c9;
-  --color-accent-soft: #ece7ff;
-  --color-ok: #1f7a4d;
-  --color-warn: #9a5b00;
-  --color-bad: #c0263e;
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-sans: var(--font-onest);
+  --font-display: var(--font-noto-serif-display);
+  --color-paper: #ffffff;
+  --color-wash: #f7f3f5;
+  --color-ink: #22141a;
+  --color-muted: #6f5d65;
+  --color-line: #e6dfe2;
+  --color-edge: #cfc3c9;
+  --color-accent: #5a1230;
+  --color-accent-dark: #430b22;
+  --color-accent-soft: #f6ebf0;
+  --color-ok: #2c6a4a;
+  --color-ok-soft: #e9f3ed;
+  --color-warn: #7d4a00;
+  --color-warn-soft: #fbf1df;
+  --color-bad: #a8321f;
+  --color-bad-soft: #fbeeeb;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
+  color-scheme: light;
+  accent-color: var(--color-accent);
+  scroll-padding-top: 6rem;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-feature-settings: "tnum" 0;
+  caret-color: var(--color-accent);
 }
 
 ::selection {
-  background: var(--color-accent-soft);
+  background: var(--color-accent);
+  color: #fff;
 }
 
-/* One chevron for every dropdown, matching the round, bold icon style. */
-select {
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236a4ce0' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-  background-size: 1rem;
-  padding-right: 2.75rem;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-/* Everything you can press shrinks a little and springs back. */
+/* Everything you can press settles very slightly, with no bounce. */
 @utility press {
   transition:
-    transform 0.45s var(--ease-spring),
-    background-color 0.3s var(--ease-smooth),
-    border-color 0.3s var(--ease-smooth),
-    color 0.3s var(--ease-smooth),
-    box-shadow 0.3s var(--ease-smooth),
-    opacity 0.3s var(--ease-smooth);
+    transform 0.4s var(--ease-silk),
+    background-color 0.3s var(--ease-silk),
+    border-color 0.3s var(--ease-silk),
+    color 0.3s var(--ease-silk),
+    opacity 0.3s var(--ease-silk);
   &:active:not(:disabled) {
-    transform: scale(0.95);
-    transition-duration: 0.12s;
+    transform: scale(0.98);
+    transition-duration: 0.1s;
   }
 }
 
 @layer components {
   .btn {
-    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgb(106_76_224/0.6)] hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none;
+    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 text-center text-[15px] font-medium text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-ghost {
-    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-[15px] font-bold text-ink hover:border-accent/40 hover:text-accent disabled:opacity-40;
+    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-edge bg-white px-7 py-3 text-center text-[15px] font-medium text-ink hover:border-accent hover:text-accent disabled:opacity-40;
   }
   .btn-sm {
-    @apply min-h-9 px-4 py-1.5 text-[13px];
+    @apply min-h-10 px-4 py-2 text-sm;
   }
   .input {
-    @apply w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px] font-semibold outline-none transition-[border-color,box-shadow] duration-300 placeholder:font-normal placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/15;
+    @apply w-full rounded-xl border border-edge bg-white px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-muted focus:border-accent focus:ring-3 focus:ring-accent/10;
   }
   .label {
-    @apply mb-1.5 block text-sm font-bold;
+    @apply mb-2 block text-sm font-medium;
   }
-  .card {
-    @apply rounded-[28px] bg-white shadow-[0_1px_2px_rgb(28_26_38/0.04),0_12px_32px_-16px_rgb(60_40_140/0.18)];
+  .link {
+    @apply text-accent underline decoration-accent/35 decoration-1 underline-offset-4 transition-colors duration-300 hover:decoration-accent;
+  }
+  .panel {
+    @apply rounded-3xl border border-line bg-white;
   }
   .chip {
-    @apply press rounded-2xl border border-line bg-white px-4 py-2.5 text-[15px] font-bold text-ink hover:border-accent/40;
+    @apply press min-h-11 rounded-full border border-line bg-white px-4 py-2 text-[15px] text-ink hover:border-accent;
   }
   .chip-on {
-    @apply border-accent bg-accent text-white shadow-[0_8px_18px_-10px_rgb(106_76_224/0.8)] hover:border-accent;
+    @apply border-accent bg-accent text-white;
   }
-  .pill {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold;
+  .title {
+    @apply font-display text-[2.125rem] leading-[1.15] tracking-[-0.015em] text-balance sm:text-[2.75rem];
   }
   .section-title {
-    @apply text-xl font-black tracking-tight;
+    @apply font-display text-2xl leading-snug tracking-[-0.01em] sm:text-[1.75rem];
+  }
+  .note {
+    @apply rounded-xl px-4 py-3 text-sm leading-relaxed;
   }
 }
 
-/* One reveal: a step of the booking flow rises into place when it appears. */
-@keyframes rise {
+/* Shop directory: columns split by hairlines, however many shops there are. */
+.directory > li {
+  border-top: 1px solid var(--color-line);
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .directory > li:nth-child(even) {
+    border-left: 1px solid var(--color-line);
+    padding-left: 1.5rem;
+  }
+  .directory > li:nth-child(odd) {
+    padding-right: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .directory > li {
+    padding-right: 1.5rem;
+  }
+  .directory > li:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--color-line);
+    padding-left: 1.5rem;
+  }
+}
+
+/* One reveal: new parts of the booking come into focus as you choose. */
+@keyframes unveil {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.98);
+    filter: blur(6px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
+    filter: none;
     transform: none;
   }
 }
-.rise {
-  animation: rise 0.55s var(--ease-spring) both;
+.unveil {
+  animation: unveil 0.7s var(--ease-silk) both;
+}
+
+/* The city list opens downward from its field. */
+@keyframes unfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 1.5rem);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -4rem 0 round 1.5rem);
+  }
+}
+.unfold {
+  animation: unfold 0.45s var(--ease-silk);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,7 +165,8 @@ select {
     transition: none;
     transform: none;
   }
-  .rise {
+  .unveil,
+  .unfold {
     animation: none;
   }
 }

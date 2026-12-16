@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { BackLink } from "@/components/BackLink";
 import { getI18n } from "@/lib/i18n/server";
 import { regionName } from "@/lib/regions";
 import { formatAzn } from "@/lib/money";
@@ -34,92 +35,31 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
 
   const todayHours = hours.find((x) => x.weekday === weekdayOf(bakuToday()));
 
+  const open = todayHours && !todayHours.closed;
+  const bookable = services.length > 0 && barbers.length > 0;
+
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
-      <div className="space-y-6">
-        <div className="card p-6 sm:p-8">
-          <div className="flex items-start gap-4">
-            <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] bg-accent-soft text-2xl font-black text-accent">
-              {shop.name.trim().charAt(0).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{shop.name}</h1>
-              <p className="mt-1 font-semibold text-muted">
-                {regionName(shop.city, locale)}
-                {shop.address ? `, ${shop.address}` : ""}
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <span className={`pill ${!todayHours || todayHours.closed ? "bg-paper text-muted" : "bg-[#dff5ec] text-ok"}`}>
-              {t.dash.today}:{" "}
-              {!todayHours || todayHours.closed ? t.shop.closed : `${minutesToHhmm(todayHours.openMin)}–${minutesToHhmm(todayHours.closeMin)}`}
-            </span>
-            {shop.phone && (
-              <a href={`tel:${shop.phone}`} className="pill press bg-accent-soft text-accent hover:bg-accent hover:text-white">
-                {formatAzPhone(shop.phone)}
-              </a>
-            )}
-          </div>
-          {shop.description && <p className="mt-5 max-w-prose whitespace-pre-line font-semibold text-ink/80">{shop.description}</p>}
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr]">
+      <header>
+        <div className="-mt-3 mb-3 sm:-mt-5 sm:mb-4">
+          <BackLink label={t.common.back} />
         </div>
+        <h1 className="font-display text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-balance sm:text-[3.5rem]">{shop.name}</h1>
+        <p className="mt-4 text-[17px] text-muted">
+          {regionName(shop.city, locale)}
+          {shop.address ? `, ${shop.address}` : ""}
+        </p>
+        <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[17px]">
+          <span className={open ? "text-ok" : "text-muted"}>
+            {t.dash.today}: {open ? `${minutesToHhmm(todayHours.openMin)}–${minutesToHhmm(todayHours.closeMin)}` : t.shop.closed}
+          </span>
+          {shop.phone && <a href={`tel:${shop.phone}`} className="link">{formatAzPhone(shop.phone)}</a>}
+        </p>
+        {shop.description && <p className="mt-6 max-w-prose whitespace-pre-line text-[17px] leading-relaxed">{shop.description}</p>}
+      </header>
 
-        <section>
-          <h2 className="section-title mb-3 px-2">{t.shop.services}</h2>
-          {services.length === 0 ? (
-            <p className="card p-6 font-semibold text-muted">{t.shop.noServices}</p>
-          ) : (
-            <ul className="card divide-y divide-line overflow-hidden">
-              {services.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 px-6 py-4">
-                  <div>
-                    <div className="font-extrabold">{s.name}</div>
-                    <div className="text-sm font-semibold text-muted">{s.durationMin} {t.common.minutes}</div>
-                  </div>
-                  <div className="text-lg font-black">{formatAzn(s.price)}</div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {barbers.length > 0 && (
-          <section>
-            <h2 className="section-title mb-3 px-2">{t.shop.barbers}</h2>
-            <ul className="flex flex-wrap gap-3">
-              {barbers.map((b) => (
-                <li key={b.id} className="flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 font-extrabold shadow-[0_8px_20px_-14px_rgb(60_40_140/0.4)]">
-                  <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-sm font-black text-accent">
-                    {b.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                  {b.name}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section>
-          <h2 className="section-title mb-3 px-2">{t.shop.hours}</h2>
-          <ul className="card max-w-md divide-y divide-line overflow-hidden text-[15px]">
-            {t.weekdays.map((day, i) => {
-              const h = hours.find((x) => x.weekday === i);
-              const isToday = weekdayOf(bakuToday()) === i;
-              return (
-                <li key={i} className={`flex justify-between px-6 py-3 ${isToday ? "bg-accent-soft/60 font-extrabold" : "font-semibold"}`}>
-                  <span>{day}</span>
-                  <span className={!h || h.closed ? "text-muted" : ""}>
-                    {!h || h.closed ? t.shop.closed : `${minutesToHhmm(h.openMin)} – ${minutesToHhmm(h.closeMin)}`}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
-
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        {services.length > 0 && barbers.length > 0 && (
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        {bookable ? (
           <BookingWidget
             t={t}
             locale={locale}
@@ -130,8 +70,54 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
             today={bakuToday()}
             loggedIn={!!phone}
           />
+        ) : (
+          <section>
+            <h2 className="section-title mb-4">{t.shop.services}</h2>
+            {services.length === 0 ? (
+              <p className="border-t border-line pt-4 text-muted">{t.shop.noServices}</p>
+            ) : (
+              <ul className="border-t border-line">
+                {services.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-4 border-b border-line py-4">
+                    <div>
+                      <div className="font-medium">{s.name}</div>
+                      <div className="text-sm text-muted">{s.durationMin} {t.common.minutes}</div>
+                    </div>
+                    <div>{formatAzn(s.price)}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
-      </aside>
+      </div>
+
+      <div className="space-y-12">
+        {barbers.length > 0 && (
+          <section>
+            <h2 className="section-title">{t.shop.barbers}</h2>
+            <p className="mt-3 text-[17px] leading-relaxed">{barbers.map((b) => b.name).join(", ")}</p>
+          </section>
+        )}
+
+        <section className="max-w-md">
+          <h2 className="section-title mb-4">{t.shop.hours}</h2>
+          <ul className="border-t border-line">
+            {t.weekdays.map((day, i) => {
+              const h = hours.find((x) => x.weekday === i);
+              const isToday = weekdayOf(bakuToday()) === i;
+              return (
+                <li key={i} aria-current={isToday ? "date" : undefined} className={`flex justify-between border-b border-line py-3 ${isToday ? "font-medium text-accent" : ""}`}>
+                  <span>{day}</span>
+                  <span className={`tabular-nums ${!h || h.closed ? "font-normal text-muted" : ""}`}>
+                    {!h || h.closed ? t.shop.closed : `${minutesToHhmm(h.openMin)} – ${minutesToHhmm(h.closeMin)}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

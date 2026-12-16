@@ -1,13 +1,21 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function DashTabs({ tabs }: { tabs: { href: string; label: string }[] }) {
   const path = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // On phones the row scrolls sideways: keep the open tab in sight.
+  useEffect(() => {
+    const el = nav.current;
+    const on = el?.querySelector<HTMLElement>("[aria-current]");
+    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [path]);
   return (
-    <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <div className="inline-flex gap-1 rounded-full bg-white p-1 shadow-[0_8px_24px_-16px_rgb(60_40_140/0.35)]">
+    <nav ref={nav} className="relative -mx-5 mt-7 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div className="flex min-w-max gap-7 border-b border-line">
         {tabs.map((tab) => {
           const on = tab.href === "/dashboard" ? path === "/dashboard" : path.startsWith(tab.href);
           return (
@@ -15,7 +23,7 @@ export function DashTabs({ tabs }: { tabs: { href: string; label: string }[] }) 
               key={tab.href}
               href={tab.href}
               aria-current={on ? "page" : undefined}
-              className={`press whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold ${on ? "bg-ink text-white" : "text-muted hover:bg-paper hover:text-ink"}`}
+              className={`-mb-px flex min-h-11 items-center whitespace-nowrap border-b text-[15px] transition-colors duration-300 focus-visible:-outline-offset-2 ${on ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:text-ink"}`}
             >
               {tab.label}
             </Link>

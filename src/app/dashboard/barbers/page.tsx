@@ -18,22 +18,17 @@ export default async function BarbersPage({ searchParams }: PageProps<"/dashboar
   return (
     <div className="space-y-6">
       {invited && (
-        <p className="rise rounded-2xl bg-[#dff5ec] px-4 py-3 text-sm font-bold text-ok">{fmt(t.dash.inviteSent, { phone: formatAzPhone(invited) })}</p>
+        <p className="unveil note bg-ok-soft text-ok">{fmt(t.dash.inviteSent, { phone: formatAzPhone(invited) })}</p>
       )}
-      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
-        <div className="space-y-4 self-start">
-          <ul className="card divide-y divide-line overflow-hidden">
-            {barbers.length === 0 && <li className="p-6 text-sm font-semibold text-muted">{t.dash.setupBarbers}</li>}
+      <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_360px] md:gap-16">
+        <div className="space-y-10 self-start">
+          <ul className="border-t border-line">
+            {barbers.length === 0 && <li className="border-b border-line py-6 text-muted">{t.dash.setupBarbers}</li>}
             {barbers.map((b) => (
-              <li key={b.id} className={`flex flex-wrap items-center justify-between gap-3 px-6 py-4 ${b.active ? "" : "opacity-50"}`}>
-                <div className="flex items-center gap-3">
-                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-sm font-black text-accent">
-                    {b.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                  <div>
-                    <div className="font-extrabold">{b.name}</div>
-                    {b.phone && <div className="text-sm font-semibold text-muted">{formatAzPhone(b.phone)}</div>}
-                  </div>
+              <li key={b.id} className={`flex flex-wrap items-center justify-between gap-3 border-b border-line py-4`}>
+                <div>
+                  <div className={`font-medium ${b.active ? "" : "text-muted"}`}>{b.name}</div>
+                  {b.phone && <div className="mt-0.5 text-[15px] text-muted">{formatAzPhone(b.phone)}</div>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {b.phone && b.phone !== shop.ownerPhone && b.active && (
@@ -44,16 +39,16 @@ export default async function BarbersPage({ searchParams }: PageProps<"/dashboar
                   )}
                   <form action={toggleBarberAction}>
                     <input type="hidden" name="id" value={b.id} />
-                    <button className={`btn-ghost btn-sm ${b.active ? "text-ok" : ""}`}>{b.active ? t.common.active : t.common.inactive}</button>
+                    <button className={`btn-ghost btn-sm ${b.active ? "text-ok" : "text-muted"}`}>{b.active ? t.common.active : t.common.inactive}</button>
                   </form>
                 </div>
               </li>
             ))}
           </ul>
           {!ownerIsBarber && (
-            <form action={addSelfAsBarberAction} className="card flex flex-col gap-3 p-6 sm:flex-row sm:items-end">
+            <form action={addSelfAsBarberAction} className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <p className="mb-3 text-sm font-semibold text-muted">{t.dash.addMeHint}</p>
+                <p className="mb-5 max-w-prose leading-relaxed text-muted">{t.dash.addMeHint}</p>
                 <label className="label" htmlFor="selfName">{t.dash.yourName}</label>
                 <input id="selfName" name="name" className="input" required maxLength={60} autoComplete="name" />
               </div>
@@ -61,17 +56,17 @@ export default async function BarbersPage({ searchParams }: PageProps<"/dashboar
             </form>
           )}
         </div>
-        <form action={addBarberAction} className="card space-y-4 self-start p-6">
+        <form action={addBarberAction} className="panel space-y-5 self-start p-6">
           <div>
             <label className="label" htmlFor="name">{t.dash.barberName}</label>
             <input id="name" name="name" className="input" required maxLength={60} />
           </div>
           <div>
             <label className="label" htmlFor="phone">
-              {t.dash.barberPhone} <span className="font-semibold text-muted">({t.common.optional})</span>
+              {t.dash.barberPhone} <span className="font-normal text-muted">({t.common.optional})</span>
             </label>
             <PhoneField id="phone" name="phone" />
-            <p className="mt-1.5 text-xs font-semibold text-muted">{t.dash.barberPhoneHint}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t.dash.barberPhoneHint}</p>
           </div>
           <button className="btn w-full">{t.common.add}</button>
         </form>

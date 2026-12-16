@@ -1,15 +1,17 @@
-export function Logo({ className = "" }: { className?: string }) {
+export function Logo() {
   return (
-    <span className={`inline-flex items-center gap-2 font-black tracking-tight ${className}`}>
-      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
-        <rect width="32" height="32" rx="11" fill="#6a4ce0" />
-        <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round">
-          <circle cx="10.5" cy="21.5" r="3.4" />
-          <circle cx="21.5" cy="21.5" r="3.4" />
-          <path d="M12.8 19 22.5 7.5M19.2 19 9.5 7.5" />
+    <span className="inline-flex items-center gap-2 text-accent">
+      <svg viewBox="0 0 64 64" className="h-7 w-7" aria-hidden>
+        <g fill="none" stroke="currentColor" strokeWidth="3.6">
+          <circle cx="20" cy="49" r="7.5" />
+          <circle cx="44" cy="49" r="7.5" />
+        </g>
+        <g fill="currentColor">
+          <path d="M23.2 43.2 40.8 6C43.6 11.5 43 17 40.6 22L27 45.2Z" />
+          <path d="M40.8 43.2 23.2 6C20.4 11.5 21 17 23.4 22L37 45.2Z" />
         </g>
       </svg>
-      <span className="text-xl">Qaychi</span>
+      <span className="font-display text-2xl font-medium leading-none text-ink">Qaychi</span>
     </span>
   );
 }

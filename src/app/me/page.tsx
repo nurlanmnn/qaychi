@@ -31,23 +31,17 @@ export default async function MyBookingsPage() {
   const past = rows.filter((r) => !upcoming.includes(r));
 
   const Item = ({ r, canCancel }: { r: (typeof rows)[number]; canCancel: boolean }) => (
-    <li className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-      <div className="flex items-center gap-4">
-        <span className="flex w-16 shrink-0 flex-col items-center rounded-[20px] bg-accent-soft py-2 text-accent">
-          <span className="text-lg font-black leading-tight tabular-nums">{bakuHhmm(r.a.startsAt)}</span>
-        </span>
-        <div className="min-w-0">
-          <Link href={`/s/${r.shopSlug}`} className="text-[17px] font-extrabold hover:text-accent">{r.shopName}</Link>
-          <div className="text-sm font-semibold text-muted">
-            {formatDay(utcToBaku(r.a.startsAt).date, locale)}, {r.serviceName}, {r.barberName}
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span className="text-sm font-black">{formatAzn(r.a.price)}</span>
-            <StatusPill status={r.a.status} label={t.status[r.a.status]} />
-          </div>
-        </div>
+    <li className="grid gap-x-8 gap-y-3 border-b border-line py-6 sm:grid-cols-[7.5rem_1fr_auto] sm:items-center">
+      <div className="flex items-baseline gap-3 sm:block">
+        <div className={`font-display text-[2rem] leading-none tracking-[-0.01em] ${canCancel ? "text-accent" : "text-muted"}`}>{bakuHhmm(r.a.startsAt)}</div>
+        <div className="text-[15px] text-muted sm:mt-2">{formatDay(utcToBaku(r.a.startsAt).date, locale)}</div>
       </div>
-      <div className="flex gap-2">
+      <div className="min-w-0">
+        <Link href={`/s/${r.shopSlug}`} className="font-medium transition-colors duration-300 hover:text-accent">{r.shopName}</Link>
+        <div className="mt-1 text-[15px] text-muted">{r.serviceName}, {r.barberName}, {formatAzn(r.a.price)}</div>
+        <StatusText status={r.a.status} label={t.status[r.a.status]} />
+      </div>
+      <div className="flex flex-wrap gap-2 sm:justify-end">
         {r.a.status === "pending_payment" && <Link href={`/pay/${r.a.id}`} className="btn btn-sm">{t.booking.payDeposit}</Link>}
         {canCancel && (
           <form action={cancelMyAppointmentAction}>
@@ -60,32 +54,31 @@ export default async function MyBookingsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 pt-4">
-      <h1 className="text-4xl font-black tracking-tight">{t.me.title}</h1>
+    <div className="mx-auto max-w-3xl space-y-12">
+      <h1 className="title">{t.me.title}</h1>
       {rows.length === 0 && (
-        <div className="card p-8 text-center">
-          <p className="font-semibold text-muted">{t.me.empty}</p>
-          <Link href="/" className="btn mt-5">{t.home.search}</Link>
+        <div className="border-t border-line pt-8">
+          <p className="text-[17px] text-muted">{t.me.empty}</p>
+          <Link href="/" className="btn mt-6">{t.home.search}</Link>
         </div>
       )}
       {upcoming.length > 0 && (
         <section>
-          <h2 className="section-title mb-3 px-1">{t.me.upcoming}</h2>
-          <ul className="space-y-3">{upcoming.map((r) => <Item key={r.a.id} r={r} canCancel />)}</ul>
+          <h2 className="section-title mb-4">{t.me.upcoming}</h2>
+          <ul className="border-t border-line">{upcoming.map((r) => <Item key={r.a.id} r={r} canCancel />)}</ul>
         </section>
       )}
       {past.length > 0 && (
         <section>
-          <h2 className="section-title mb-3 px-1 text-muted">{t.me.past}</h2>
-          <ul className="space-y-3 opacity-75">{past.map((r) => <Item key={r.a.id} r={r} canCancel={false} />)}</ul>
+          <h2 className="section-title mb-4">{t.me.past}</h2>
+          <ul className="border-t border-line">{past.map((r) => <Item key={r.a.id} r={r} canCancel={false} />)}</ul>
         </section>
       )}
     </div>
   );
 }
 
-function StatusPill({ status, label }: { status: string; label: string }) {
-  const color =
-    status === "completed" ? "bg-[#dff5ec] text-ok" : status === "no_show" || status === "cancelled" ? "bg-bad/10 text-bad" : status === "pending_payment" ? "bg-[#fff0d9] text-warn" : "bg-accent-soft text-accent";
-  return <span className={`pill ${color}`}>{label}</span>;
+function StatusText({ status, label }: { status: string; label: string }) {
+  const color = status === "completed" || status === "booked" ? "text-ok" : status === "no_show" ? "text-bad" : status === "pending_payment" ? "text-warn" : "text-muted";
+  return <div className={`mt-1 text-sm font-medium ${color}`}>{label}</div>;
 }

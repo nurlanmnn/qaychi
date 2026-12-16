@@ -4,6 +4,7 @@ const en: Dict = {
   brand: { tagline: "Book your barber online in a few taps" },
   nav: { home: "Home", forShops: "For barbershops", myBookings: "My bookings", dashboard: "Dashboard", login: "Log in", logout: "Log out" },
   common: {
+    citySearch: "Search city or district", cityNone: "No matching place.",
     save: "Save", saved: "Saved", cancel: "Cancel", delete: "Delete", add: "Add", edit: "Edit",
     back: "Back", next: "Continue", minutes: "min", phone: "Phone", name: "Name", optional: "optional",
     error: "Something went wrong. Please try again.", notFound: "Page not found", all: "All", city: "City / district",
@@ -19,6 +20,7 @@ const en: Dict = {
     allCities: "All cities",
     results: "Barbershops",
     empty: "No barbershops yet. Be the first!",
+    noMatch: "No barbershops match your search.",
     ownerCta: "Own a barbershop? Join for free",
     ownerCtaText: "Online booking, schedule and customer list. No approval needed, ready in minutes.",
     startFree: "Start for free",
@@ -71,6 +73,7 @@ const en: Dict = {
     noServices: "This barbershop hasn't added services yet.",
   },
   booking: {
+    sentence: { barber: " with {x}", anyBarber: " with any barber", date: ", {x}", time: " at {x}" },
     chooseService: "Choose a service",
     chooseBarber: "Choose a barber",
     anyBarber: "Any barber",

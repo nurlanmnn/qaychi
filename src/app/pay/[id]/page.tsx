@@ -49,17 +49,17 @@ export default async function MockPayPage({ params }: PageProps<"/pay/[id]">) {
   const paid = !!appt.depositPaidAt;
 
   return (
-    <div className="mx-auto max-w-sm pt-6 sm:pt-12">
-      <div className="card rise space-y-5 p-7">
-        <h1 className="text-3xl font-black tracking-tight">{t.pay.title}</h1>
-        {!paid && !expired && <p className="text-5xl font-black tracking-tight text-accent">{formatAzn(appt.depositAmount)}</p>}
+    <div className="mx-auto max-w-md sm:pt-6">
+      <div className="space-y-6">
+        <h1 className="title">{t.pay.title}</h1>
+        {!paid && !expired && <p className="font-display text-6xl leading-none tracking-[-0.02em] text-accent">{formatAzn(appt.depositAmount)}</p>}
         {paid ? (
-          <p className="rounded-2xl bg-[#dff5ec] px-4 py-3 font-bold text-ok">{t.pay.paid}</p>
+          <p className="note bg-ok-soft text-ok">{t.pay.paid}</p>
         ) : expired ? (
-          <p className="rounded-2xl bg-bad/10 px-4 py-3 font-bold text-bad">{t.pay.expired}</p>
+          <p className="note bg-bad-soft text-bad">{t.pay.expired}</p>
         ) : (
           <>
-            <p className="rounded-2xl bg-[#fff0d9] px-4 py-3 text-sm font-bold text-warn">{t.pay.mockNote}</p>
+            <p className="note bg-warn-soft text-warn">{t.pay.mockNote}</p>
             <form action={pay}>
               <button className="btn w-full">{fmt(t.pay.payNow, { amount: formatAzn(appt.depositAmount) })}</button>
             </form>
