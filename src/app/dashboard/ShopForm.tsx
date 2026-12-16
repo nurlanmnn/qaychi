@@ -5,6 +5,7 @@ import type { Dict } from "@/lib/i18n/az";
 import type { Locale } from "@/lib/i18n/config";
 import type { ShopFormState } from "./actions";
 import { regionsSorted } from "@/lib/regions";
+import { PhoneField } from "@/components/PhoneField";
 
 type Values = {
   name: string;
@@ -59,7 +60,7 @@ export function ShopForm({
           <label className="label" htmlFor="phone">
             {t.dash.contactPhone} <span className="font-normal text-muted">({t.common.optional})</span>
           </label>
-          <input id="phone" name="phone" className="input" inputMode="tel" placeholder="+994 50 123 45 67" defaultValue={initial?.phone} />
+          <PhoneField id="phone" name="phone" defaultValue={initial?.phone} />
         </div>
       </div>
       <div>

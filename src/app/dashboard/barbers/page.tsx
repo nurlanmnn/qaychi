@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { requireOwnerPage } from "@/lib/owner";
 import { getI18n } from "@/lib/i18n/server";
 import { formatAzPhone } from "@/lib/phone";
+import { PhoneField } from "@/components/PhoneField";
 import { addBarberAction, toggleBarberAction } from "../actions";
 
 export default async function BarbersPage() {
@@ -36,7 +37,7 @@ export default async function BarbersPage() {
           <label className="label" htmlFor="phone">
             {t.dash.barberPhone} <span className="font-normal text-muted">({t.common.optional})</span>
           </label>
-          <input id="phone" name="phone" className="input" inputMode="tel" placeholder="+994 50 123 45 67" />
+          <PhoneField id="phone" name="phone" />
         </div>
         <button className="btn w-full">{t.common.add}</button>
       </form>

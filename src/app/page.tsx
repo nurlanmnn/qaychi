@@ -101,7 +101,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <h2 className="text-2xl font-black tracking-tight">{t.home.ownerCta}</h2>
           <p className="mt-1 max-w-md font-semibold text-white/70">{t.home.ownerCtaText}</p>
         </div>
-        <Link href="/dashboard" className="press inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-6 font-extrabold text-ink hover:bg-accent-soft">
+        <Link href="/business" className="press inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-6 font-extrabold text-ink hover:bg-accent-soft">
           {t.home.startFree}
         </Link>
       </section>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { sendCodeAction, verifyCodeAction } from "@/app/actions";
 import { formatAzPhone } from "@/lib/phone";
+import { PhoneField } from "./PhoneField";
 import { fmt } from "@/lib/i18n/format";
 import type { Dict } from "@/lib/i18n/az";
 
@@ -39,21 +40,9 @@ export function PhoneOtp({ t, onVerified, submitLabel }: { t: Dict; onVerified: 
     return (
       <form onSubmit={(e) => (e.preventDefault(), send())} className="space-y-3">
         <label className="label" htmlFor="phone">{t.auth.phoneLabel}</label>
-        <div className="flex rounded-2xl border border-line bg-white transition-[border-color,box-shadow] duration-300 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15">
-          <span className="flex items-center pl-4 pr-1 text-[15px] font-extrabold text-muted">+994</span>
-          <input
-            id="phone"
-            className="input border-0 pl-2 focus:ring-0"
-            inputMode="tel"
-            autoComplete="tel-national"
-            placeholder={t.auth.phonePlaceholder}
-            value={raw}
-            onChange={(e) => setRaw(e.target.value)}
-            required
-          />
-        </div>
+        <PhoneField id="phone" value={raw} onChange={setRaw} placeholder={t.auth.phonePlaceholder} required />
         {error && <p className="rounded-2xl bg-bad/10 px-4 py-2.5 text-sm font-bold text-bad">{error}</p>}
-        <button className="btn w-full" disabled={pending || !raw}>{t.auth.sendCode}</button>
+        <button className="btn w-full" disabled={pending || raw.replace(/\D/g, "").length !== 9}>{t.auth.sendCode}</button>
       </form>
     );
   }

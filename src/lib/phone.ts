@@ -20,3 +20,15 @@ export function formatAzPhone(e164: string): string {
   if (d.length !== 9) return e164;
   return `+994 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7)}`;
 }
+
+/**
+ * Format what someone is typing into the national part of an AZ number,
+ * "50 123 45 67", as they go. Accepts a pasted +994… or leading 0.
+ */
+export function formatAzPhoneInput(input: string): string {
+  let d = (input || "").replace(/\D/g, "");
+  if (d.startsWith("994") && d.length > 9) d = d.slice(3);
+  if (d.startsWith("0")) d = d.slice(1);
+  d = d.slice(0, 9);
+  return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" ");
+}

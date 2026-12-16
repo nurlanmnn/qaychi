@@ -154,7 +154,7 @@ export function BookingWidget(props: {
 
       {service && barberId !== undefined && (
         <Step title={t.booking.chooseDate}>
-          <div className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6">
+          <div className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-3 pt-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6">
             {days.map((d) => (
               <button
                 key={d}

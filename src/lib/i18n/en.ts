@@ -24,6 +24,20 @@ const en: Dict = {
     startFree: "Start for free",
     from: "from {price}",
   },
+  business: {
+    title: "Online booking for your barbershop",
+    subtitle: "Customers book from their phone at any hour, and you see every booking in one list. Free, with no approval to wait for.",
+    cta: "Create my barbershop",
+    haveAccount: "Already on Qaychi?",
+    open: "Go to dashboard",
+    features: [
+      { title: "Bookings around the clock", text: "Customers pick a service, a barber and a time on your page. No more phone calls." },
+      { title: "Fewer no-shows", text: "Every booking is confirmed by SMS. Mark a no-show and that number pays a deposit next time, by the rule you choose." },
+      { title: "Your barbers, your hours", text: "Add barbers, services and opening hours. Each barber logs in with their own number to see their day." },
+    ],
+    stepsTitle: "Start in 3 steps",
+    steps: ["Confirm your mobile number", "Add your barbershop's name, address and services", "Share your page's link with customers"],
+  },
   auth: {
     title: "Log in",
     subtitle: "Enter your phone number and we'll text you a code.",
@@ -39,6 +53,9 @@ const en: Dict = {
     invalidPhone: "Enter a valid Azerbaijani mobile number.",
     invalidCode: "The code is wrong or has expired.",
     tooMany: "Too many attempts. Please try again later.",
+    newHere: "First time here? Your account is created when you confirm the code.",
+    signupTitle: "Create your barbershop",
+    signupSubtitle: "Enter your mobile number and confirm the SMS code. Then add your barbershop's details.",
   },
   shop: {
     services: "Services",

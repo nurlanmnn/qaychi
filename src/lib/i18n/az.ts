@@ -22,6 +22,20 @@ const az = {
     startFree: "Pulsuz başla",
     from: "ən azı {price}",
   },
+  business: {
+    title: "Bərbərxananız üçün onlayn növbə",
+    subtitle: "Müştərilər istənilən vaxt telefonundan növbə götürür, siz isə hamısını bir siyahıda görürsünüz. Pulsuzdur, təsdiq gözləmək lazım deyil.",
+    cta: "Bərbərxanamı yarat",
+    haveAccount: "Artıq Qaychi-dəsiniz?",
+    open: "İdarə panelinə keç",
+    features: [
+      { title: "Gecə-gündüz növbə", text: "Müştəri xidməti, bərbəri və saatı sizin səhifənizdən seçir. Zəngə ehtiyac qalmır." },
+      { title: "Daha az gəlməyən müştəri", text: "Hər növbə SMS ilə təsdiqlənir. Gəlməyən nömrəni qeyd edin, növbəti dəfə o, sizin seçdiyiniz qaydada depozit ödəyəcək." },
+      { title: "Bərbərləriniz, saatlarınız", text: "Bərbərləri, xidmətləri və iş saatlarını əlavə edin. Hər bərbər öz nömrəsi ilə girib öz gününü görür." },
+    ],
+    stepsTitle: "3 addımda başlayın",
+    steps: ["Mobil nömrənizi təsdiqləyin", "Bərbərxananın adını, ünvanını və xidmətlərini əlavə edin", "Səhifənizin linkini müştərilərlə paylaşın"],
+  },
   auth: {
     title: "Daxil ol",
     subtitle: "Telefon nömrənizi yazın, SMS ilə kod göndərəcəyik.",
@@ -37,6 +51,9 @@ const az = {
     invalidPhone: "Düzgün Azərbaycan mobil nömrəsi yazın.",
     invalidCode: "Kod yanlışdır və ya vaxtı bitib.",
     tooMany: "Çox cəhd edildi. Bir az sonra yenidən yoxlayın.",
+    newHere: "İlk dəfəsiniz? Kodu təsdiqləyəndə hesabınız avtomatik yaranır.",
+    signupTitle: "Bərbərxananızı yaradın",
+    signupSubtitle: "Mobil nömrənizi yazın. SMS kodunu təsdiqləyin, sonra bərbərxananın məlumatlarını əlavə edin.",
   },
   shop: {
     services: "Xidmətlər",

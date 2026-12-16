@@ -28,7 +28,7 @@ export async function Header() {
             </>
           ) : (
             <>
-              <Link href="/dashboard" className={`hidden sm:inline-flex ${navLink}`}>{t.nav.forShops}</Link>
+              <Link href="/business" className={`hidden sm:inline-flex ${navLink}`}>{t.nav.forShops}</Link>
               <Link href="/login" className="press rounded-full bg-ink px-4 py-2 font-extrabold text-white hover:bg-accent">{t.nav.login}</Link>
             </>
           )}
