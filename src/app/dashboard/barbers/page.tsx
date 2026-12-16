@@ -5,7 +5,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/format";
 import { formatAzPhone, normalizeAzPhone } from "@/lib/phone";
 import { PhoneField } from "@/components/PhoneField";
-import { addBarberAction, addSelfAsBarberAction, resendInviteAction, toggleBarberAction } from "../actions";
+import { addBarberAction, addSelfAsBarberAction, resendInviteAction, toggleBarberAction, toggleBarberHomeAction } from "../actions";
 
 export default async function BarbersPage({ searchParams }: PageProps<"/dashboard/barbers">) {
   const shop = await requireOwnerPage();
@@ -35,6 +35,14 @@ export default async function BarbersPage({ searchParams }: PageProps<"/dashboar
                     <form action={resendInviteAction}>
                       <input type="hidden" name="id" value={b.id} />
                       <button className="btn-ghost btn-sm">{t.dash.resendInvite}</button>
+                    </form>
+                  )}
+                  {shop.homeVisits && b.active && (
+                    <form action={toggleBarberHomeAction}>
+                      <input type="hidden" name="id" value={b.id} />
+                      <button className={`btn-ghost btn-sm ${b.homeVisits ? "text-accent" : "text-muted"}`} aria-pressed={b.homeVisits}>
+                        {b.homeVisits ? t.dash.homeBarberOn : t.dash.homeBarberOff}
+                      </button>
                     </form>
                   )}
                   <form action={toggleBarberAction}>

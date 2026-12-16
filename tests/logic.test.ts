@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizeAzPhone, formatAzPhone } from "../src/lib/phone";
-import { freeStarts, depositFor } from "../src/lib/slots";
+import { freeStarts, freeHomeStarts, busyInterval, depositFor } from "../src/lib/slots";
 import { bakuToUtc, utcToBaku, weekdayOf, addDays } from "../src/lib/time";
 import { parseAzn, formatAzn } from "../src/lib/money";
 import { REGIONS } from "../src/lib/regions";
@@ -23,6 +23,19 @@ test("free start times respect hours, step and bookings", () => {
   assert.deepEqual(freeStarts(hours, 30, 15, [], 650), [660, 675, 690]);
   assert.deepEqual(freeStarts({ ...hours, closed: true }, 30, 15, []), []);
   assert.deepEqual(freeStarts(undefined, 30, 15, []), []);
+});
+
+test("home visits keep travel time free on both sides", () => {
+  const hours = { openMin: 600, closeMin: 780, closed: false }; // 10:00-13:00
+  // 60 min service + 30 min each way: the barber leaves at 10:00 at the earliest and is back by 13:00.
+  assert.deepEqual(freeHomeStarts(hours, 60, 30, [], 30), [630, 660, 690]);
+  // A shop booking 12:00-12:30 leaves only the 10:30 visit (back at 12:00).
+  assert.deepEqual(freeHomeStarts(hours, 60, 30, [{ start: 720, end: 750 }], 30), [630]);
+  // A home visit at 11:00-11:30 also blocks 10:30-12:00 for shop bookings.
+  const busy = [busyInterval(660, 690, true, 30)];
+  assert.deepEqual(busy, [{ start: 630, end: 720 }]);
+  assert.deepEqual(freeStarts(hours, 30, 30, busy), [600, 720, 750]);
+  assert.deepEqual(busyInterval(660, 690, false, 30), { start: 660, end: 690 });
 });
 
 test("deposit rules", () => {

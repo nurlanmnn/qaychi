@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, inArray, lt, or, gt, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { bakuToUtc, bakuToday, utcToBaku, weekdayOf, addDays } from "./time";
-import { freeStarts, depositFor, type Interval } from "./slots";
+import { freeStarts, freeHomeStarts, busyInterval, depositFor, type Interval } from "./slots";
 
 export const PAYMENT_HOLD_MIN = 15;
 export const BOOKING_HORIZON_DAYS = 30;
@@ -16,13 +16,20 @@ function occupying() {
   );
 }
 
-async function busyByBarber(barberIds: number[], date: string): Promise<Map<number, Interval[]>> {
+/** Busy time per barber on a Baku date. Home visits also block `travelMin` before and after. */
+async function busyByBarber(barberIds: number[], date: string, travelMin: number): Promise<Map<number, Interval[]>> {
   const map = new Map<number, Interval[]>(barberIds.map((id) => [id, []]));
   if (barberIds.length === 0) return map;
-  const dayStart = bakuToUtc(date, 0);
-  const dayEnd = bakuToUtc(addDays(date, 1), 0);
+  const pad = travelMin * 60_000;
+  const dayStart = new Date(bakuToUtc(date, 0).getTime() - pad);
+  const dayEnd = new Date(bakuToUtc(addDays(date, 1), 0).getTime() + pad);
   const rows = await db
-    .select({ barberId: schema.appointments.barberId, startsAt: schema.appointments.startsAt, endsAt: schema.appointments.endsAt })
+    .select({
+      barberId: schema.appointments.barberId,
+      startsAt: schema.appointments.startsAt,
+      endsAt: schema.appointments.endsAt,
+      atHome: schema.appointments.atHome,
+    })
     .from(schema.appointments)
     .where(
       and(
@@ -32,10 +39,12 @@ async function busyByBarber(barberIds: number[], date: string): Promise<Map<numb
         occupying(),
       ),
     );
+  const dayStartMs = bakuToUtc(date, 0).getTime();
   for (const r of rows) {
-    const s = utcToBaku(r.startsAt);
-    const e = utcToBaku(r.endsAt);
-    map.get(r.barberId)!.push({ start: s.date < date ? 0 : s.minutes, end: e.date > date ? 24 * 60 : e.minutes });
+    // Minutes from this day's Baku midnight; may be negative or past 24h for bookings near midnight.
+    const s = Math.round((r.startsAt.getTime() - dayStartMs) / 60_000);
+    const e = Math.round((r.endsAt.getTime() - dayStartMs) / 60_000);
+    map.get(r.barberId)!.push(busyInterval(s, e, r.atHome, travelMin));
   }
   return map;
 }
@@ -48,8 +57,10 @@ function inHorizon(date: string) {
 /**
  * Free start times for a service on a Baku date. With barberId null, a time
  * is free if any active barber is free; the map says which barbers are.
+ * With atHome, only barbers who take home visits count, and the travel time
+ * there and back must be free too.
  */
-export async function getAvailability(shopId: number, date: string, serviceId: number, barberId: number | null) {
+export async function getAvailability(shopId: number, date: string, serviceId: number, barberId: number | null, atHome = false) {
   if (!inHorizon(date)) return new Map<number, number[]>();
   const [service] = await db
     .select()
@@ -57,6 +68,7 @@ export async function getAvailability(shopId: number, date: string, serviceId: n
     .where(and(eq(schema.services.id, serviceId), eq(schema.services.shopId, shopId), eq(schema.services.active, true)));
   const [shop] = await db.select().from(schema.shops).where(eq(schema.shops.id, shopId));
   if (!service || !shop) return new Map<number, number[]>();
+  if (atHome && !shop.homeVisits) return new Map<number, number[]>();
 
   const barberRows = await db
     .select({ id: schema.barbers.id })
@@ -66,6 +78,7 @@ export async function getAvailability(shopId: number, date: string, serviceId: n
         eq(schema.barbers.shopId, shopId),
         eq(schema.barbers.active, true),
         barberId ? eq(schema.barbers.id, barberId) : undefined,
+        atHome ? eq(schema.barbers.homeVisits, true) : undefined,
       ),
     );
   const ids = barberRows.map((b) => b.id);
@@ -76,11 +89,15 @@ export async function getAvailability(shopId: number, date: string, serviceId: n
 
   const now = utcToBaku(new Date());
   const notBefore = date === now.date ? now.minutes + 15 : 0; // leave 15 min to get there
-  const busy = await busyByBarber(ids, date);
+  const travel = shop.homeVisitTravelMin;
+  const busy = await busyByBarber(ids, date, travel);
 
   const slots = new Map<number, number[]>(); // start minute -> barber ids
   for (const id of ids) {
-    for (const s of freeStarts(hours, service.durationMin, shop.slotStepMin, busy.get(id) ?? [], notBefore)) {
+    const free = atHome
+      ? freeHomeStarts(hours, service.durationMin, shop.slotStepMin, busy.get(id) ?? [], travel, notBefore)
+      : freeStarts(hours, service.durationMin, shop.slotStepMin, busy.get(id) ?? [], notBefore);
+    for (const s of free) {
       slots.set(s, [...(slots.get(s) ?? []), id]);
     }
   }
@@ -111,8 +128,13 @@ export async function createAppointment(input: {
   startMin: number;
   phone: string;
   name: string;
+  atHome?: boolean;
+  address?: string;
 }): Promise<BookResult> {
-  const avail = await getAvailability(input.shopId, input.date, input.serviceId, input.barberId);
+  const atHome = !!input.atHome;
+  const address = (input.address ?? "").trim().slice(0, 200);
+  if (atHome && address.length < 5) return { ok: false, error: "badInput" };
+  const avail = await getAvailability(input.shopId, input.date, input.serviceId, input.barberId, atHome);
   const candidates = avail.get(input.startMin);
   if (!candidates?.length) return { ok: false, error: "slotTaken" };
 
@@ -120,27 +142,34 @@ export async function createAppointment(input: {
   const [service] = await db.select().from(schema.services).where(eq(schema.services.id, input.serviceId));
   if (!shop || !service) return { ok: false, error: "badInput" };
 
+  const fee = atHome ? shop.homeVisitFee : 0;
   const flagged = await isFlagged(shop.id, input.phone);
-  const deposit = flagged ? depositFor(shop.depositMode, shop.depositValue, service.price) : 0;
+  const deposit = flagged ? depositFor(shop.depositMode, shop.depositValue, service.price + fee) : 0;
   const startsAt = bakuToUtc(input.date, input.startMin);
   const endsAt = new Date(startsAt.getTime() + service.durationMin * 60_000);
+  // Any booking within travel time of a home visit (this one or an existing one) may clash.
+  const travelMs = shop.homeVisitTravelMin * 60_000;
+  const mine = busyInterval(startsAt.getTime(), endsAt.getTime(), atHome, travelMs);
 
   for (const barberId of candidates) {
     const id = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${barberId})`);
-      const clash = await tx
-        .select({ id: schema.appointments.id })
+      const near = await tx
+        .select({ startsAt: schema.appointments.startsAt, endsAt: schema.appointments.endsAt, atHome: schema.appointments.atHome })
         .from(schema.appointments)
         .where(
           and(
             eq(schema.appointments.barberId, barberId),
-            lt(schema.appointments.startsAt, endsAt),
-            gt(schema.appointments.endsAt, startsAt),
+            lt(schema.appointments.startsAt, new Date(mine.end + travelMs)),
+            gt(schema.appointments.endsAt, new Date(mine.start - travelMs)),
             occupying(),
           ),
-        )
-        .limit(1);
-      if (clash.length) return null;
+        );
+      const clash = near.some((a) => {
+        const b = busyInterval(a.startsAt.getTime(), a.endsAt.getTime(), a.atHome, travelMs);
+        return b.start < mine.end && mine.start < b.end;
+      });
+      if (clash) return null;
       const [row] = await tx
         .insert(schema.appointments)
         .values({
@@ -152,6 +181,9 @@ export async function createAppointment(input: {
           startsAt,
           endsAt,
           price: service.price,
+          atHome,
+          homeAddress: atHome ? address : "",
+          homeVisitFee: fee,
           status: deposit > 0 ? "pending_payment" : "booked",
           depositAmount: deposit,
         })

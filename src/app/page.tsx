@@ -77,6 +77,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                       {shop.address ? `, ${shop.address}` : ""}
                     </span>
                     {minPrice != null && <span className="mt-4 block text-[15px] font-medium text-accent">{fmt(t.home.from, { price: formatAzn(minPrice) })}</span>}
+                    {shop.homeVisits && <span className="mt-1 block text-[15px] text-muted">{t.shop.homeVisits}</span>}
                   </Link>
                 </li>
               ))}

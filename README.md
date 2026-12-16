@@ -6,6 +6,7 @@ Barber appointment booking for Azerbaijan. Azerbaijani (default), English and Ru
 - Any barbershop can sign up on its own (no approval) and manage barbers, services, AZN prices and opening hours.
 - Barbers and owners mark bookings as **came** or **no-show**. A no-show flags that phone number **at that shop**. Each shop chooses what flagged numbers must pay upfront next time: nothing, a fixed amount, a percent of the price, or the full price.
 - A barber whose number the owner entered can log in and see only their own bookings.
+- **Home visits**: a shop can offer them in Settings with a fee (added to the service price), a travel time kept free before and after each visit, and the area it covers. Each barber can be set to "does home visits" or "shop only". Customers pick "At my home" when booking and give their address; the dashboard shows it with a maps link.
 
 ## Stack
 

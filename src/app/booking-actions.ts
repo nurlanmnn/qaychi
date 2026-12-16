@@ -11,19 +11,21 @@ const slotInput = z.object({
   serviceId: z.number().int().positive(),
   barberId: z.number().int().positive().nullable(),
   date: z.string().refine(isValidDate),
+  atHome: z.boolean().optional(),
 });
 
 export async function getSlotsAction(input: z.infer<typeof slotInput>): Promise<number[]> {
   const parsed = slotInput.safeParse(input);
   if (!parsed.success) return [];
-  const { shopId, serviceId, barberId, date } = parsed.data;
-  const avail = await getAvailability(shopId, date, serviceId, barberId);
+  const { shopId, serviceId, barberId, date, atHome } = parsed.data;
+  const avail = await getAvailability(shopId, date, serviceId, barberId, !!atHome);
   return [...avail.keys()];
 }
 
 const bookInput = slotInput.extend({
   startMin: z.number().int().min(0).max(24 * 60),
   name: z.string().trim().max(80),
+  address: z.string().trim().max(200).optional(),
 });
 
 export type BookActionResult =

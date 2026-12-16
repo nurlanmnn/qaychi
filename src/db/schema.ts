@@ -41,6 +41,11 @@ export const shops = pgTable(
     depositMode: depositModeEnum("deposit_mode").notNull().default("off"),
     depositValue: integer("deposit_value").notNull().default(0), // qəpik or percent
     slotStepMin: integer("slot_step_min").notNull().default(15),
+    // Home visits: a barber goes to the customer's address for an extra fee.
+    homeVisits: boolean("home_visits").notNull().default(false),
+    homeVisitFee: integer("home_visit_fee").notNull().default(0), // qəpik, added to the service price
+    homeVisitTravelMin: integer("home_visit_travel_min").notNull().default(30), // blocked before and after each visit
+    homeVisitArea: text("home_visit_area").notNull().default(""), // where they go, shown to customers
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("shops_slug_idx").on(t.slug), index("shops_owner_idx").on(t.ownerPhone), index("shops_city_idx").on(t.city)],
@@ -54,6 +59,7 @@ export const barbers = pgTable(
     name: text("name").notNull(),
     phone: text("phone"), // optional: lets the barber log in and see their schedule
     active: boolean("active").notNull().default(true),
+    homeVisits: boolean("home_visits").notNull().default(true), // takes home visits when the shop offers them
   },
   (t) => [index("barbers_shop_idx").on(t.shopId), index("barbers_phone_idx").on(t.phone)],
 );
@@ -95,7 +101,10 @@ export const appointments = pgTable(
     customerName: text("customer_name").notNull().default(""),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
-    price: integer("price").notNull(), // qəpik, copied at booking time
+    price: integer("price").notNull(), // qəpik, service price copied at booking time
+    atHome: boolean("at_home").notNull().default(false),
+    homeAddress: text("home_address").notNull().default(""),
+    homeVisitFee: integer("home_visit_fee").notNull().default(0), // qəpik, copied at booking time
     status: appointmentStatusEnum("status").notNull().default("booked"),
     depositAmount: integer("deposit_amount").notNull().default(0),
     depositPaidAt: timestamp("deposit_paid_at", { withTimezone: true }),
