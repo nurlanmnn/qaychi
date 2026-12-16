@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import type { Dict } from "@/lib/i18n/az";
 import type { Locale } from "@/lib/i18n/config";
 import type { ShopFormState } from "./actions";
-import { regionsSorted } from "@/lib/regions";
+import { cityOptions } from "@/lib/regions";
+import { CitySelect } from "@/components/CitySelect";
 import { PhoneField } from "@/components/PhoneField";
 
 type Values = {
@@ -40,7 +41,6 @@ export function ShopForm({
   const [state, formAction, pending] = useActionState(action, undefined);
   const [mode, setMode] = useState(initial?.depositMode ?? "off");
   const [team, setTeam] = useState<"solo" | "team">("solo");
-  const regions = regionsSorted(locale);
   const errorText =
     state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error ? t.errors.badInput : null;
 
@@ -53,11 +53,16 @@ export function ShopForm({
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="city">{t.common.city}</label>
-          <select id="city" name="city" className="input" defaultValue={initial?.city ?? "baku"} required>
-            {regions.map((r) => (
-              <option key={r.slug} value={r.slug}>{r[locale]}</option>
-            ))}
-          </select>
+          <CitySelect
+            id="city"
+            name="city"
+            defaultValue={initial?.city ?? "baku"}
+            label={t.common.city}
+            searchLabel={t.common.citySearch}
+            emptyText={t.common.cityNone}
+            options={cityOptions(locale)}
+            className="input"
+          />
         </div>
         <div>
           <label className="label" htmlFor="phone">

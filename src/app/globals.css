@@ -44,18 +44,6 @@ body {
   color: #fff;
 }
 
-/* One chevron for every dropdown, in the same thin stroke as the other icons. */
-select {
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2322141a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-  background-size: 0.95rem;
-  padding-right: 2.75rem;
-}
-
 @layer base {
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -156,13 +144,29 @@ select {
   animation: unveil 0.7s var(--ease-silk) both;
 }
 
+/* The city list opens downward from its field. */
+@keyframes unfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 1.5rem);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -4rem 0 round 1.5rem);
+  }
+}
+.unfold {
+  animation: unfold 0.45s var(--ease-silk);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .press,
   .press:active:not(:disabled) {
     transition: none;
     transform: none;
   }
-  .unveil {
+  .unveil,
+  .unfold {
     animation: none;
   }
 }

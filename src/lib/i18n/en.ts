@@ -4,6 +4,7 @@ const en: Dict = {
   brand: { tagline: "Book your barber online in a few taps" },
   nav: { home: "Home", forShops: "For barbershops", myBookings: "My bookings", dashboard: "Dashboard", login: "Log in", logout: "Log out" },
   common: {
+    citySearch: "Search city or district", cityNone: "No matching place.",
     save: "Save", saved: "Saved", cancel: "Cancel", delete: "Delete", add: "Add", edit: "Edit",
     back: "Back", next: "Continue", minutes: "min", phone: "Phone", name: "Name", optional: "optional",
     error: "Something went wrong. Please try again.", notFound: "Page not found", all: "All", city: "City / district",

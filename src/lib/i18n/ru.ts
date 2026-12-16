@@ -4,6 +4,7 @@ const ru: Dict = {
   brand: { tagline: "Онлайн-запись к барберу в пару нажатий" },
   nav: { home: "Главная", forShops: "Для барбершопов", myBookings: "Мои записи", dashboard: "Кабинет", login: "Войти", logout: "Выйти" },
   common: {
+    citySearch: "Найти город или район", cityNone: "Ничего не найдено.",
     save: "Сохранить", saved: "Сохранено", cancel: "Отменить", delete: "Удалить", add: "Добавить", edit: "Изменить",
     back: "Назад", next: "Далее", minutes: "мин", phone: "Телефон", name: "Имя", optional: "необязательно",
     error: "Что-то пошло не так. Попробуйте ещё раз.", notFound: "Страница не найдена", all: "Все", city: "Город / район",

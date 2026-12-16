@@ -2,9 +2,10 @@ import Link from "next/link";
 import { and, eq, ilike, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getI18n } from "@/lib/i18n/server";
-import { regionsSorted, regionName, isRegion } from "@/lib/regions";
+import { cityOptions, regionName, isRegion } from "@/lib/regions";
 import { formatAzn } from "@/lib/money";
 import { fmt } from "@/lib/i18n/format";
+import { CitySelect } from "@/components/CitySelect";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { locale, t } = await getI18n();
@@ -27,8 +28,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .orderBy(sql`${minPrice.min} is null`, schema.shops.createdAt)
     .limit(60);
 
-  const sortedRegions = regionsSorted(locale);
-
   return (
     <div className="space-y-16 sm:space-y-24">
       <div>
@@ -39,17 +38,18 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             className="mx-auto mt-9 flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:border sm:border-edge sm:p-1.5 sm:transition-colors sm:duration-300 sm:focus-within:border-accent"
             action="/"
           >
-            <select
-              name="city"
-              defaultValue={city}
-              className="min-h-12 rounded-full border border-edge pl-5 text-base focus-visible:outline-offset-0 sm:max-w-56 sm:border-0"
-              aria-label={t.common.city}
-            >
-              <option value="">{t.home.allCities}</option>
-              {sortedRegions.map((r) => (
-                <option key={r.slug} value={r.slug}>{r[locale]}</option>
-              ))}
-            </select>
+            <div className="sm:w-60 sm:shrink-0">
+              <CitySelect
+                id="city"
+                name="city"
+                defaultValue={city}
+                label={t.common.city}
+                searchLabel={t.common.citySearch}
+                emptyText={t.common.cityNone}
+                options={[{ value: "", label: t.home.allCities, search: t.home.allCities }, ...cityOptions(locale)]}
+                className="min-h-12 rounded-full border border-edge px-5 sm:border-transparent"
+              />
+            </div>
             <span aria-hidden className="h-5 w-px shrink-0 bg-edge max-sm:hidden" />
             <input
               name="q"
