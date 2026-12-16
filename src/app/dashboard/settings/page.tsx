@@ -17,9 +17,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
     .orderBy(desc(schema.customerFlags.updatedAt));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="card p-6 sm:p-8">
-        <h2 className="section-title mb-5">{t.dash.profile}</h2>
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+      <div>
+        <h2 className="section-title mb-6">{t.dash.profile}</h2>
         <ShopForm
           t={t}
           locale={locale}
@@ -38,16 +38,17 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
           }}
         />
       </div>
-      <div className="card self-start p-6">
-        <h2 className="mb-3 text-lg font-black">{t.dash.flaggedCustomers}</h2>
+      <div className="self-start">
+        <h2 className="section-title mb-4">{t.dash.flaggedCustomers}</h2>
         {flags.length === 0 ? (
-          <p className="text-sm font-semibold text-muted">{t.dash.noFlagged}</p>
+          <p className="border-t border-line pt-4 text-muted">{t.dash.noFlagged}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="border-t border-line">
             {flags.map((f) => (
-              <li key={f.phone} className="flex items-center justify-between gap-2 rounded-2xl bg-paper py-2 pl-4 pr-2 text-sm font-bold">
+              <li key={f.phone} className="flex items-center justify-between gap-3 border-b border-line py-3">
                 <span>
-                  {formatAzPhone(f.phone)} <span className="text-muted">· {f.noShows} {t.dash.noShows}</span>
+                  {formatAzPhone(f.phone)}
+                  <span className="block text-sm text-muted">{f.noShows} {t.dash.noShows}</span>
                 </span>
                 <form action={unflagAction}>
                   <input type="hidden" name="phone" value={f.phone} />

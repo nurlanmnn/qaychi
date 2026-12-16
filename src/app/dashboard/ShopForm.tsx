@@ -45,12 +45,12 @@ export function ShopForm({
     state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error ? t.errors.badInput : null;
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-6">
       <div>
         <label className="label" htmlFor="name">{t.dash.shopName}</label>
         <input id="name" name="name" className="input" defaultValue={initial?.name} required maxLength={80} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="city">{t.common.city}</label>
           <select id="city" name="city" className="input" defaultValue={initial?.city ?? "baku"} required>
@@ -78,14 +78,14 @@ export function ShopForm({
       </div>
 
       {withTeam && (
-        <fieldset className="rounded-3xl bg-paper p-5">
+        <fieldset className="border-t border-line pt-8">
           <legend className="sr-only">{t.dash.soloTitle}</legend>
-          <p aria-hidden className="mb-3 text-lg font-black">{t.dash.soloTitle}</p>
+          <p aria-hidden className="section-title mb-4">{t.dash.soloTitle}</p>
           <div className="grid grid-cols-2 gap-2">
             {(["solo", "team"] as const).map((m) => (
               <label
                 key={m}
-                className={`press flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${team === m ? "border-accent bg-white text-accent" : "border-transparent bg-white hover:border-line"}`}
+                className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${team === m ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
               >
                 <input type="radio" name="team" value={m} checked={team === m} onChange={() => setTeam(m)} className="h-4 w-4 accent-accent" />
                 {m === "solo" ? t.dash.soloAlone : t.dash.soloTeam}
@@ -93,25 +93,25 @@ export function ShopForm({
             ))}
           </div>
           {team === "solo" && (
-            <div className="rise mt-4">
+            <div className="unveil mt-6">
               <label className="label" htmlFor="ownName">{t.dash.yourName}</label>
               <input id="ownName" name="ownName" className="input" required maxLength={60} autoComplete="name" />
-              <p className="mt-1.5 text-xs font-semibold text-muted">{t.dash.soloHint}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{t.dash.soloHint}</p>
             </div>
           )}
         </fieldset>
       )}
 
       {withDeposit && (
-        <fieldset className="rounded-3xl bg-paper p-5">
+        <fieldset className="border-t border-line pt-8">
           <legend className="sr-only">{t.dash.depositTitle}</legend>
-          <p aria-hidden className="text-lg font-black">{t.dash.depositTitle}</p>
-          <p className="mb-4 mt-1 text-sm font-semibold text-muted">{t.dash.depositText}</p>
+          <p aria-hidden className="section-title">{t.dash.depositTitle}</p>
+          <p className="mb-5 mt-2 max-w-prose text-[15px] leading-relaxed text-muted">{t.dash.depositText}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {(["off", "fixed", "percent", "full"] as const).map((m) => (
               <label
                 key={m}
-                className={`press flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${mode === m ? "border-accent bg-white text-accent" : "border-transparent bg-white hover:border-line"}`}
+                className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${mode === m ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
               >
                 <input type="radio" name="depositMode" value={m} checked={mode === m} onChange={() => setMode(m)} className="h-4 w-4 accent-accent" />
                 {t.dash.depositModes[m]}
@@ -119,17 +119,17 @@ export function ShopForm({
             ))}
           </div>
           {(mode === "fixed" || mode === "percent") && (
-            <div className="rise mt-4 max-w-56">
+            <div className="unveil mt-6">
               <label className="label" htmlFor="depositValue">{t.dash.depositValue}</label>
-              <input id="depositValue" name="depositValue" className="input" inputMode="decimal" defaultValue={initial?.depositValue} required />
-              <p className="mt-1.5 text-xs font-semibold text-muted">{t.dash.depositHint}</p>
+              <input id="depositValue" name="depositValue" className="input max-w-56" inputMode="decimal" defaultValue={initial?.depositValue} required />
+              <p className="mt-2 text-sm leading-relaxed text-muted">{t.dash.depositHint}</p>
             </div>
           )}
         </fieldset>
       )}
 
-      {errorText && <p className="rounded-2xl bg-bad/10 px-4 py-2.5 text-sm font-bold text-bad">{errorText}</p>}
-      {saved && !state && <p className="rise rounded-2xl bg-[#dff5ec] px-4 py-2.5 text-sm font-bold text-ok">{t.common.saved}</p>}
+      {errorText && <p className="note bg-bad-soft text-bad">{errorText}</p>}
+      {saved && !state && <p className="unveil note bg-ok-soft text-ok">{t.common.saved}</p>}
       <button className="btn" disabled={pending}>{submitLabel}</button>
     </form>
   );
