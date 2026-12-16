@@ -35,7 +35,7 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
   const todayHours = hours.find((x) => x.weekday === weekdayOf(bakuToday()));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
       <div className="space-y-6">
         <div className="card p-6 sm:p-8">
           <div className="flex items-start gap-4">

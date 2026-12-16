@@ -4,6 +4,7 @@ import { currentPhone } from "@/lib/session";
 import { logoutAction } from "@/app/actions";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
+import { MobileTabs } from "./MobileTabs";
 
 const navLink = "press rounded-full px-3 py-2 font-bold text-muted hover:bg-white hover:text-ink";
 
@@ -34,12 +35,7 @@ export async function Header() {
           <LanguageSwitcher current={locale} />
         </nav>
       </div>
-      {phone && (
-        <div className="mx-auto mt-2 flex max-w-5xl gap-1 px-1 text-sm sm:hidden">
-          <Link href="/me" className={navLink}>{t.nav.myBookings}</Link>
-          <Link href="/dashboard" className={navLink}>{t.nav.dashboard}</Link>
-        </div>
-      )}
+      {phone && <MobileTabs labels={{ home: t.nav.home, me: t.nav.myBookings, dash: t.nav.dashboard }} />}
     </header>
   );
 }

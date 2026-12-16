@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} className={`${nunito.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <Header />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-6 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-16">{children}</main>
         <footer className="py-8 text-center text-xs font-semibold text-muted">
           © {new Date().getFullYear()} Qaychi · {t.brand.tagline}
         </footer>
