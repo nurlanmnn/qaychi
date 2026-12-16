@@ -51,3 +51,23 @@ export function regionName(slug: string, locale: Locale): string {
 export function isRegion(slug: string): boolean {
   return BY_SLUG.has(slug);
 }
+
+const AZ_ALPHABET = "abcçdeəfgğhxıijkqlmnoöprsştuüvyz";
+const RU_ALPHABET = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+
+/** Deterministic alphabetical sort, so server and browser render the same order. */
+function sortKey(name: string, locale: Locale): string {
+  const alphabet = locale === "az" ? AZ_ALPHABET : locale === "ru" ? RU_ALPHABET : "abcdefghijklmnopqrstuvwxyz";
+  return [...name.toLocaleLowerCase(locale === "az" ? "az" : locale).replace("i̇", "i")]
+    .map((ch) => {
+      const i = alphabet.indexOf(ch);
+      return String.fromCharCode(0x100 + (i === -1 ? 200 + (ch.codePointAt(0)! % 50) : i));
+    })
+    .join("");
+}
+
+export function regionsSorted(locale: Locale): Region[] {
+  // Baku first: most shops will be there.
+  const rest = REGIONS.filter((r) => r.slug !== "baku").sort((a, b) => (sortKey(a[locale], locale) < sortKey(b[locale], locale) ? -1 : 1));
+  return [BY_SLUG.get("baku")!, ...rest];
+}

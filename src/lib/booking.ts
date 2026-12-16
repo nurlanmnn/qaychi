@@ -172,3 +172,7 @@ export async function expireUnpaid() {
     .where(and(eq(schema.appointments.status, "pending_payment"), lt(schema.appointments.createdAt, cutoff)));
 }
 
+
+export function isHoldExpired(createdAt: Date) {
+  return createdAt.getTime() < Date.now() - PAYMENT_HOLD_MIN * 60_000;
+}

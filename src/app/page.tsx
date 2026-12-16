@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, eq, ilike, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getI18n } from "@/lib/i18n/server";
-import { REGIONS, regionName, isRegion } from "@/lib/regions";
+import { regionsSorted, regionName, isRegion } from "@/lib/regions";
 import { formatAzn } from "@/lib/money";
 import { fmt } from "@/lib/i18n/format";
 
@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .orderBy(sql`${minPrice.min} is null`, schema.shops.createdAt)
     .limit(60);
 
-  const sortedRegions = [...REGIONS].sort((a, b) => a[locale].localeCompare(b[locale], locale));
+  const sortedRegions = regionsSorted(locale);
 
   return (
     <div className="space-y-10">

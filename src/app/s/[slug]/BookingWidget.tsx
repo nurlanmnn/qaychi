@@ -35,8 +35,12 @@ export function BookingWidget(props: {
     [today, closedWeekdays],
   );
   const [date, setDate] = useState(days[0] ?? today);
-  const [slots, setSlots] = useState<number[] | null>(null);
-  const [startMin, setStartMin] = useState<number | null>(null);
+  const slotKey = `${serviceId}|${barberId}|${date}`;
+  const [loaded, setLoaded] = useState<{ key: string; slots: number[] } | null>(null);
+  const slots = loaded?.key === slotKey ? loaded.slots : null;
+  const [picked, setPicked] = useState<{ key: string; min: number } | null>(null);
+  const startMin = picked?.key === slotKey ? picked.min : null;
+  const setStartMin = (min: number | null) => setPicked(min == null ? null : { key: slotKey, min });
   const [name, setName] = useState("");
   const [loggedIn, setLoggedIn] = useState(props.loggedIn);
   const [error, setError] = useState<string>();
@@ -48,9 +52,8 @@ export function BookingWidget(props: {
   useEffect(() => {
     if (!serviceId || barberId === undefined) return;
     let cancelled = false;
-    setSlots(null);
-    setStartMin(null);
-    getSlotsAction({ shopId: shop.id, serviceId, barberId, date }).then((s) => !cancelled && setSlots(s));
+    const key = `${serviceId}|${barberId}|${date}`;
+    getSlotsAction({ shopId: shop.id, serviceId, barberId, date }).then((s) => !cancelled && setLoaded({ key, slots: s }));
     return () => {
       cancelled = true;
     };
@@ -65,7 +68,7 @@ export function BookingWidget(props: {
         if (res.error === "login") return setLoggedIn(false);
         if (res.error === "slotTaken") {
           setStartMin(null);
-          setSlots(await getSlotsAction({ shopId: shop.id, serviceId, barberId, date }));
+          setLoaded({ key: slotKey, slots: await getSlotsAction({ shopId: shop.id, serviceId, barberId, date }) });
         }
         return setError(res.error === "slotTaken" ? t.booking.slotTaken : t.common.error);
       }

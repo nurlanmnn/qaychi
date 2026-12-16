@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Qaychi
 
-## Getting Started
+Barber appointment booking for Azerbaijan. Azerbaijani (default), English and Russian.
 
-First, run the development server:
+- Customers find a barbershop by city or name, pick a service, barber and time, and confirm with an SMS code sent to their +994 number.
+- Any barbershop can sign up on its own (no approval) and manage barbers, services, AZN prices and opening hours.
+- Barbers and owners mark bookings as **came** or **no-show**. A no-show flags that phone number **at that shop**. Each shop chooses what flagged numbers must pay upfront next time: nothing, a fixed amount, a percent of the price, or the full price.
+- A barber whose number the owner entered can log in and see only their own bookings.
+
+## Stack
+
+Next.js 16 (App Router, server actions) · TypeScript · Tailwind CSS 4 · Postgres via Drizzle ORM (Supabase in production) · hosted on Vercel.
+
+Times are stored in UTC and shown in Baku time (UTC+4, no daylight saving). Prices are stored in qəpik.
+
+## Run locally
 
 ```bash
+cp .env.example .env.local      # then edit DATABASE_URL and SESSION_SECRET
+npm install
+npm run db:migrate              # creates the tables
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With `SMS_PROVIDER=console` codes are printed to the server log, and `DEV_SHOW_OTP=1` also shows them on screen.
+**Never set `DEV_SHOW_OTP=1` once real customers use the site**: it lets anyone log in as any number.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test          # unit tests for phone numbers, slots, deposits, Baku time
+npm run lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Not done yet
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Real SMS**: `src/lib/sms.ts` has a console provider and a generic HTTP one. Add an adapter for the chosen AZ provider.
+- **Real deposits**: `src/lib/payments.ts` uses a test payment page. Add Epoint.az (or another provider) with a webhook that marks the deposit paid.
+- SMS reminders before a booking, shop photos, reviews, and the monthly subscription for shops.
