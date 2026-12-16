@@ -20,6 +20,7 @@ const en: Dict = {
     allCities: "All cities",
     results: "Barbershops",
     empty: "No barbershops yet. Be the first!",
+    noMatch: "No barbershops match your search.",
     ownerCta: "Own a barbershop? Join for free",
     ownerCtaText: "Online booking, schedule and customer list. No approval needed, ready in minutes.",
     startFree: "Start for free",
