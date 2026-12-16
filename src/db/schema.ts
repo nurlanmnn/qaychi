@@ -9,6 +9,7 @@ import {
   primaryKey,
   index,
   uniqueIndex,
+  doublePrecision,
 } from "drizzle-orm/pg-core";
 
 /** How a shop treats customers it has flagged for a no-show. */
@@ -35,6 +36,9 @@ export const shops = pgTable(
     name: text("name").notNull(),
     city: text("city").notNull(), // region slug from src/lib/regions.ts
     address: text("address").notNull().default(""),
+    // Map pin set by the owner; both null until they place it.
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
     phone: text("phone").notNull().default(""), // public contact, +994...
     description: text("description").notNull().default(""),
     ownerPhone: text("owner_phone").notNull(), // E.164, the login of the owner

@@ -7,6 +7,7 @@ import type { ShopFormState } from "./actions";
 import { cityOptions } from "@/lib/regions";
 import { CitySelect } from "@/components/CitySelect";
 import { PhoneField } from "@/components/PhoneField";
+import { LocationPicker } from "@/components/map/LocationPicker";
 
 type Values = {
   name: string;
@@ -16,6 +17,8 @@ type Values = {
   description: string;
   depositMode: "off" | "fixed" | "percent" | "full";
   depositValue: string;
+  lat: number | null;
+  lng: number | null;
 };
 
 /** Create form (no deposit fields) and settings form (with deposit rule). */
@@ -42,7 +45,7 @@ export function ShopForm({
   const [mode, setMode] = useState(initial?.depositMode ?? "off");
   const [team, setTeam] = useState<"solo" | "team">("solo");
   const errorText =
-    state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error ? t.errors.badInput : null;
+    state?.error === "phone" ? t.auth.invalidPhone : state?.error === "required" ? t.errors.required : state?.error === "location" ? t.errors.location : state?.error ? t.errors.badInput : null;
 
   return (
     <form action={formAction} className="space-y-6">
@@ -75,6 +78,13 @@ export function ShopForm({
         <label className="label" htmlFor="address">{t.dash.address}</label>
         <input id="address" name="address" className="input" defaultValue={initial?.address} maxLength={160} />
       </div>
+      <fieldset>
+        <legend className="label">
+          {t.dash.mapTitle} <span className="font-normal text-muted">({t.common.optional})</span>
+        </legend>
+        <p className="mb-4 max-w-prose text-sm leading-relaxed text-muted">{t.dash.mapHint}</p>
+        <LocationPicker t={t} initial={initial?.lat != null && initial?.lng != null ? { lat: initial.lat, lng: initial.lng } : null} />
+      </fieldset>
       <div>
         <label className="label" htmlFor="description">
           {t.dash.description} <span className="font-normal text-muted">({t.common.optional})</span>
