@@ -122,6 +122,25 @@ export const customerFlags = pgTable(
   (t) => [primaryKey({ columns: [t.shopId, t.phone] })],
 );
 
+/**
+ * Pictures of finished haircuts. barberId null means the shop posted it for
+ * the shop as a whole. `path` is the storage key without
+ * extension: `{path}.jpg` is the full picture, `{path}-s.jpg` the thumbnail.
+ */
+export const workPhotos = pgTable(
+  "work_photos",
+  {
+    id: serial("id").primaryKey(),
+    shopId: integer("shop_id").notNull().references(() => shops.id, { onDelete: "cascade" }),
+    barberId: integer("barber_id").references(() => barbers.id, { onDelete: "cascade" }),
+    path: text("path").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("work_photos_shop_idx").on(t.shopId, t.createdAt), index("work_photos_barber_idx").on(t.barberId)],
+);
+
 export const otpCodes = pgTable(
   "otp_codes",
   {
@@ -141,4 +160,5 @@ export type Barber = typeof barbers.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type WorkingHour = typeof workingHours.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
+export type WorkPhoto = typeof workPhotos.$inferSelect;
 export type DepositMode = (typeof depositModeEnum.enumValues)[number];
