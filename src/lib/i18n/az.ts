@@ -257,6 +257,16 @@ const az = {
     tooMany: "Limit {max} şəkildir. Yenisini əlavə etmək üçün birini silin.",
     failed: "Yükləmə alınmadı. İnterneti yoxlayıb yenidən cəhd edin.",
   },
+  cover: {
+    title: "Bərbərxananın şəkli",
+    intro: "Bərbərxananın içindən və ya fasadından bir şəkil. Səhifənizin yuxarısında və axtarışda kartınızda görünür, iş nümunələrindən ayrıdır.",
+    empty: "Hələ şəkil yoxdur.",
+    add: "Şəkil seç",
+    change: "Şəkli dəyiş",
+    remove: "Şəkli sil",
+    uploading: "Yüklənir…",
+    saved: "Şəkil yadda saxlanıldı.",
+  },
   map: {
     zoomIn: "Yaxınlaşdır",
     zoomOut: "Uzaqlaşdır",

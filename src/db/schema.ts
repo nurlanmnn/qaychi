@@ -50,6 +50,10 @@ export const shops = pgTable(
     homeVisitFee: integer("home_visit_fee").notNull().default(0), // qəpik, added to the service price
     homeVisitTravelMin: integer("home_visit_travel_min").notNull().default(30), // blocked before and after each visit
     homeVisitArea: text("home_visit_area").notNull().default(""), // where they go, shown to customers
+    // Cover photo (storage key like work photos), separate from the work examples.
+    coverPath: text("cover_path"),
+    coverWidth: integer("cover_width"),
+    coverHeight: integer("cover_height"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("shops_slug_idx").on(t.slug), index("shops_owner_idx").on(t.ownerPhone), index("shops_city_idx").on(t.city)],

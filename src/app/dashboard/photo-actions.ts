@@ -81,3 +81,37 @@ export async function deletePhotoAction(fd: FormData) {
   await removePhotos([fullFile(photo.path), thumbFile(photo.path)]);
   revalidatePath("/", "layout");
 }
+
+/** The shop's cover photo: owners only, one per shop, kept apart from the work photos. */
+export async function uploadCoverAction(fd: FormData): Promise<PhotoResult> {
+  const ctx = await getStaffContext();
+  if (!ctx.phone || !ctx.shop || !ctx.isOwner) return { ok: false, error: "forbidden" };
+  const [full, thumb] = await Promise.all([bytesOf(fd.get("full")), bytesOf(fd.get("thumb"))]);
+  if (!full || !thumb) return { ok: false, error: "badFile" };
+
+  const key = newPhotoKey(ctx.shop.id, randomBytes(16).toString("hex"));
+  try {
+    await Promise.all([putPhoto(fullFile(key), full), putPhoto(thumbFile(key), thumb)]);
+  } catch (e) {
+    console.error(e);
+    await removePhotos([fullFile(key), thumbFile(key)]);
+    return { ok: false, error: "failed" };
+  }
+  const [old] = await db.select({ path: schema.shops.coverPath }).from(schema.shops).where(eq(schema.shops.id, ctx.shop.id));
+  await db
+    .update(schema.shops)
+    .set({ coverPath: key, coverWidth: clampSide(fd.get("width")), coverHeight: clampSide(fd.get("height")) })
+    .where(eq(schema.shops.id, ctx.shop.id));
+  if (old?.path) await removePhotos([fullFile(old.path), thumbFile(old.path)]);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeCoverAction() {
+  const ctx = await getStaffContext();
+  if (!ctx.phone || !ctx.shop || !ctx.isOwner) throw new Error("forbidden");
+  const [old] = await db.select({ path: schema.shops.coverPath }).from(schema.shops).where(eq(schema.shops.id, ctx.shop.id));
+  await db.update(schema.shops).set({ coverPath: null, coverWidth: null, coverHeight: null }).where(eq(schema.shops.id, ctx.shop.id));
+  if (old?.path) await removePhotos([fullFile(old.path), thumbFile(old.path)]);
+  revalidatePath("/", "layout");
+}
