@@ -10,7 +10,7 @@ import type { Dict } from "@/lib/i18n/az";
 type Choice = { id: number | null; name: string };
 
 /** Decode with an <img> so the browser applies EXIF rotation and reads whatever it can show (HEIC on iPhone). */
-function decode(file: File) {
+export function decode(file: File) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -20,7 +20,7 @@ function decode(file: File) {
   });
 }
 
-function shrink(img: HTMLImageElement, edge: number) {
+export function shrink(img: HTMLImageElement, edge: number) {
   const scale = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * scale));
   const h = Math.max(1, Math.round(img.naturalHeight * scale));

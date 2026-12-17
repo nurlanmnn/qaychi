@@ -10,7 +10,7 @@ import { formatAzPhone } from "@/lib/phone";
 import { fmt } from "@/lib/i18n/format";
 import { minutesToHhmm, bakuToday, weekdayOf } from "@/lib/time";
 import { currentPhone } from "@/lib/session";
-import { listPhotos } from "@/lib/photo-query";
+import { coverOf, listPhotos } from "@/lib/photo-query";
 import { BookingWidget } from "./BookingWidget";
 import { WorkGallery } from "./WorkGallery";
 import { ShopMap } from "@/components/map/ShopMap";
@@ -55,6 +55,7 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
   const homeVisits = shop.homeVisits && barbers.some((b) => b.homeVisits);
   const place = `${regionName(shop.city, locale)}${shop.address ? `, ${shop.address}` : ""}`;
   const pinned = shop.lat != null && shop.lng != null;
+  const cover = coverOf(shop.coverPath);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr]">
@@ -62,6 +63,16 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
         <div className="-mt-3 mb-3 sm:-mt-5 sm:mb-4">
           <BackLink label={t.common.back} />
         </div>
+        {cover && (
+          // eslint-disable-next-line @next/next/no-img-element -- already sized picture from our storage
+          <img
+            src={cover.src}
+            alt={shop.name}
+            width={shop.coverWidth ?? undefined}
+            height={shop.coverHeight ?? undefined}
+            className="mb-3 aspect-[16/9] w-full rounded-[28px] bg-wash object-cover"
+          />
+        )}
         <div className="rounded-[28px] bg-accent px-6 py-8 text-paper sm:px-10 sm:py-10">
           <h1 className="font-display text-[2.25rem] leading-[1.06] text-balance sm:text-[3rem]">{shop.name}</h1>
           <p className="mt-3 text-[17px] text-on-accent">

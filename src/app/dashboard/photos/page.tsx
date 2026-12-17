@@ -3,10 +3,11 @@ import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getStaffContext } from "@/lib/access";
 import { getI18n } from "@/lib/i18n/server";
-import { listPhotos, type PhotoView } from "@/lib/photo-query";
+import { coverOf, listPhotos, type PhotoView } from "@/lib/photo-query";
 import { MAX_PHOTOS_PER_BARBER } from "@/lib/photos";
 import { deletePhotoAction } from "../photo-actions";
 import { PhotoUploader } from "./PhotoUploader";
+import { CoverUploader } from "./CoverUploader";
 import type { Dict } from "@/lib/i18n/az";
 
 function Grid({ photos, t }: { photos: PhotoView[]; t: Dict }) {
@@ -57,7 +58,8 @@ export default async function PhotosPage() {
     );
   }
 
-  const [barbers, photos] = await Promise.all([
+  const [[row], barbers, photos] = await Promise.all([
+    db.select({ coverPath: schema.shops.coverPath }).from(schema.shops).where(eq(schema.shops.id, shop.id)),
     db.select({ id: schema.barbers.id, name: schema.barbers.name, active: schema.barbers.active }).from(schema.barbers).where(eq(schema.barbers.shopId, shop.id)).orderBy(asc(schema.barbers.id)),
     listPhotos(shop.id),
   ]);
@@ -70,7 +72,8 @@ export default async function PhotosPage() {
   return (
     <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_360px] md:gap-16">
       <div className="space-y-12">
-        <p className="max-w-prose leading-relaxed text-muted">{t.photos.intro}</p>
+        <CoverUploader t={t} thumb={coverOf(row?.coverPath ?? null)?.thumb ?? null} />
+        <p className="max-w-prose border-t border-line pt-10 leading-relaxed text-muted">{t.photos.intro}</p>
         {groups.map((g) => {
           const mine = photos.filter((p) => p.barberId === g.id);
           if (g.id === null && mine.length === 0 && barbers.length > 0) return null;

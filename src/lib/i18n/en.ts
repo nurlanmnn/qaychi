@@ -262,6 +262,16 @@ const en: Dict = {
     tooMany: "That's the limit of {max} photos. Delete one to add another.",
     failed: "Upload failed. Check your connection and try again.",
   },
+  cover: {
+    title: "Barbershop photo",
+    intro: "One photo of your barbershop, inside or outside. It shows at the top of your page and on your card in search, separate from work examples.",
+    empty: "No photo yet.",
+    add: "Choose a photo",
+    change: "Change photo",
+    remove: "Remove photo",
+    uploading: "Uploading…",
+    saved: "Photo saved.",
+  },
   map: {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",

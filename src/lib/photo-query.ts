@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { photoUrl } from "./storage";
 import { fullFile, thumbFile } from "./photos";
@@ -23,13 +23,29 @@ export async function listPhotos(shopId: number, barberId?: number | null): Prom
   }));
 }
 
-/** Each shop's newest work photo as a thumbnail, for the shop cards on the home page. */
+/** Address of a shop's cover photo (full size and thumbnail), or null when it has none. */
+export function coverOf(path: string | null) {
+  return path ? { src: photoUrl(fullFile(path)), thumb: photoUrl(thumbFile(path)) } : null;
+}
+
+/**
+ * Thumbnails for the shop cards on the home page: the shop's own cover photo,
+ * or, when it has none yet, its newest work photo.
+ */
 export async function coverThumbs(shopIds: number[]): Promise<Map<number, string>> {
   if (shopIds.length === 0) return new Map();
-  const rows = await db
-    .selectDistinctOn([schema.workPhotos.shopId], { shopId: schema.workPhotos.shopId, path: schema.workPhotos.path })
-    .from(schema.workPhotos)
-    .where(inArray(schema.workPhotos.shopId, shopIds))
-    .orderBy(schema.workPhotos.shopId, desc(schema.workPhotos.createdAt), desc(schema.workPhotos.id));
-  return new Map(rows.map((r) => [r.shopId, photoUrl(thumbFile(r.path))]));
+  const [covers, latest] = await Promise.all([
+    db
+      .select({ id: schema.shops.id, path: schema.shops.coverPath })
+      .from(schema.shops)
+      .where(and(inArray(schema.shops.id, shopIds), isNotNull(schema.shops.coverPath))),
+    db
+      .selectDistinctOn([schema.workPhotos.shopId], { shopId: schema.workPhotos.shopId, path: schema.workPhotos.path })
+      .from(schema.workPhotos)
+      .where(inArray(schema.workPhotos.shopId, shopIds))
+      .orderBy(schema.workPhotos.shopId, desc(schema.workPhotos.createdAt), desc(schema.workPhotos.id)),
+  ]);
+  const out = new Map(latest.map((r) => [r.shopId, photoUrl(thumbFile(r.path))]));
+  for (const c of covers) if (c.path) out.set(c.id, photoUrl(thumbFile(c.path)));
+  return out;
 }
