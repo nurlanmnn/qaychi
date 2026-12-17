@@ -34,7 +34,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     .limit(200);
 
   const ids = shops.map(({ shop }) => shop.id);
-  const [free, covers] = await Promise.all([todayFreeStarts(ids), coverThumbs(ids)]);
+  // One after the other: running both at once needs more pooled connections than a function has.
+  const free = await todayFreeStarts(ids);
+  const covers = await coverThumbs(ids);
   const earliest = shops
     .flatMap(({ shop }) => {
       const first = free.get(shop.id)?.[0];
