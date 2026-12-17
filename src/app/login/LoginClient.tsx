@@ -24,7 +24,7 @@ export function LoginClient({ t, next, askRole, initialRole }: { t: Dict; next: 
           <div role="radiogroup" aria-label={t.auth.title} className="relative grid grid-cols-2 rounded-full bg-wash p-1">
             <span
               aria-hidden
-              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border border-edge bg-white transition-transform duration-500 ease-silk motion-reduce:transition-none"
+              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border border-edge bg-card transition-transform duration-500 ease-silk motion-reduce:transition-none"
               style={{ transform: role === "shop" ? "translateX(100%)" : "none" }}
             />
             {roles.map((r) => (
@@ -34,7 +34,7 @@ export function LoginClient({ t, next, askRole, initialRole }: { t: Dict; next: 
                 role="radio"
                 aria-checked={role === r.id}
                 onClick={() => setRole(r.id)}
-                className={`relative z-10 min-h-11 rounded-full px-3 py-2 text-sm font-medium leading-tight transition-colors duration-300 ${role === r.id ? "text-accent" : "text-muted hover:text-ink"}`}
+                className={`relative z-10 min-h-11 rounded-full px-3 py-2 text-sm font-semibold leading-tight transition-colors duration-300 ${role === r.id ? "text-accent" : "text-muted hover:text-ink"}`}
               >
                 {r.label}
               </button>

@@ -18,14 +18,14 @@ export function MobileTabs({ labels }: { labels: { home: string; me: string; das
     { href: "/dashboard", key: "dash" as const, on: path.startsWith("/dashboard") },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
       <div className="grid grid-cols-3">
         {tabs.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
             aria-current={tab.on ? "page" : undefined}
-            className={`press flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${tab.on ? "font-medium text-accent" : "text-muted"}`}
+            className={`press flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${tab.on ? "font-semibold text-accent" : "text-muted"}`}
           >
             <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d={ICONS[tab.key]} />

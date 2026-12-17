@@ -208,3 +208,63 @@ export async function expireUnpaid() {
 export function isHoldExpired(createdAt: Date) {
   return createdAt.getTime() < Date.now() - PAYMENT_HOLD_MIN * 60_000;
 }
+
+/**
+ * The next free start times today (Baku) for each shop, for its cheapest
+ * active service with any active barber, in the shop. A handful of queries
+ * however many shops are asked for, so the home page can show them on every card.
+ */
+export async function todayFreeStarts(shopIds: number[], limit = 3): Promise<Map<number, number[]>> {
+  const out = new Map<number, number[]>();
+  if (shopIds.length === 0) return out;
+  const date = bakuToday();
+  const now = utcToBaku(new Date());
+  const notBefore = now.minutes + 15;
+
+  const [services, shops, barbers, hours] = await Promise.all([
+    db
+      .selectDistinctOn([schema.services.shopId], { shopId: schema.services.shopId, durationMin: schema.services.durationMin })
+      .from(schema.services)
+      .where(and(inArray(schema.services.shopId, shopIds), eq(schema.services.active, true)))
+      .orderBy(schema.services.shopId, schema.services.price, schema.services.id),
+    db
+      .select({ id: schema.shops.id, step: schema.shops.slotStepMin, travel: schema.shops.homeVisitTravelMin })
+      .from(schema.shops)
+      .where(inArray(schema.shops.id, shopIds)),
+    db
+      .select({ id: schema.barbers.id, shopId: schema.barbers.shopId })
+      .from(schema.barbers)
+      .where(and(inArray(schema.barbers.shopId, shopIds), eq(schema.barbers.active, true))),
+    db
+      .select()
+      .from(schema.workingHours)
+      .where(and(inArray(schema.workingHours.shopId, shopIds), eq(schema.workingHours.weekday, weekdayOf(date)))),
+  ]);
+
+  // Busy time depends on each shop's travel time for home visits; shops share few values.
+  const shopById = new Map(shops.map((s) => [s.id, s]));
+  const byTravel = new Map<number, number[]>();
+  for (const b of barbers) {
+    const travel = shopById.get(b.shopId)?.travel ?? 0;
+    byTravel.set(travel, [...(byTravel.get(travel) ?? []), b.id]);
+  }
+  const busy = new Map<number, Interval[]>();
+  for (const [travel, ids] of byTravel) {
+    for (const [id, list] of await busyByBarber(ids, date, travel)) busy.set(id, list);
+  }
+
+  const duration = new Map(services.map((s) => [s.shopId, s.durationMin]));
+  const dayHours = new Map(hours.map((h) => [h.shopId, h]));
+  for (const id of shopIds) {
+    const shop = shopById.get(id);
+    const len = duration.get(id);
+    if (!shop || !len) continue;
+    const starts = new Set<number>();
+    for (const b of barbers) {
+      if (b.shopId !== id) continue;
+      for (const s of freeStarts(dayHours.get(id), len, shop.step, busy.get(b.id) ?? [], notBefore)) starts.add(s);
+    }
+    out.set(id, [...starts].sort((a, b) => a - b).slice(0, limit));
+  }
+  return out;
+}

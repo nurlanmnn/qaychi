@@ -6,13 +6,13 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 import { MobileTabs } from "./MobileTabs";
 
-const navLink = "press inline-flex min-h-10 items-center px-2 text-ink hover:text-accent sm:px-3";
+const navLink = "press inline-flex min-h-10 items-center px-2 font-semibold text-ink hover:text-accent sm:px-3";
 
 export async function Header() {
   const { locale, t } = await getI18n();
   const phone = await currentPhone();
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white">
+    <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-5 sm:h-[4.5rem] sm:px-8">
         <Link href="/" aria-label="Qaychi" className="press">
           <Logo />

@@ -155,7 +155,7 @@ export function LocationPicker({ t, initial, place, confirmedInitially }: { t: D
         <p className="unveil note mt-3 bg-warn-soft text-warn">{fmt(t.dash.mapFar, { x: far.toFixed(1) })}</p>
       )}
       <label
-        className={`press mt-4 flex min-h-13 cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 text-[15px] leading-snug has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${confirmed ? "border-ok bg-ok-soft text-ok" : "border-edge bg-white hover:border-accent"}`}
+        className={`press mt-4 flex min-h-13 cursor-pointer items-start gap-3 rounded-2xl border-2 px-4 py-3.5 text-[15px] leading-snug has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${confirmed ? "border-ok bg-ok-soft text-ok" : "border-line bg-card hover:border-edge"}`}
       >
         <input
           ref={check}
@@ -168,7 +168,7 @@ export function LocationPicker({ t, initial, place, confirmedInitially }: { t: D
         />
         <span>
           {t.dash.mapConfirm}
-          {place && <span className="mt-0.5 block font-medium">{place}</span>}
+          {place && <span className="mt-0.5 block font-semibold">{place}</span>}
         </span>
       </label>
     </div>

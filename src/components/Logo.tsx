@@ -11,7 +11,7 @@ export function Logo() {
           <path d="M40.8 43.2 23.2 6C20.4 11.5 21 17 23.4 22L37 45.2Z" />
         </g>
       </svg>
-      <span className="font-display text-2xl font-medium leading-none text-ink">Qaychi</span>
+      <span className="font-display text-[1.375rem] leading-none text-ink">Qaychi</span>
     </span>
   );
 }

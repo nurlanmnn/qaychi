@@ -70,7 +70,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </section>
       )}
       {needsSetup && (
-        <section className="rounded-3xl bg-accent p-7 text-white sm:p-10">
+        <section className="rounded-3xl bg-accent p-7 text-paper sm:p-10">
           <h2 className="section-title">{t.dash.setupTitle}</h2>
           <ol className="mt-5">
             {[
@@ -79,7 +79,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               { href: "/dashboard/hours", label: t.dash.setupHours, done: false },
             ].map((s, i) => (
               <li key={s.href} className="border-t border-white/25">
-                <Link href={s.href} className={`flex min-h-16 items-center gap-5 py-3 focus-visible:outline-white ${s.done ? "text-[#dcb9c6] line-through" : "underline-offset-4 hover:underline"}`}>
+                <Link href={s.href} className={`flex min-h-16 items-center gap-5 py-3 focus-visible:outline-paper ${s.done ? "text-on-accent line-through" : "underline-offset-4 hover:underline"}`}>
                   <span className="w-6 shrink-0 font-display text-2xl leading-none">
                     {s.done ? <Icon d="M5 12.5l4.5 4.5L19 7.5" /> : i + 1}
                   </span>
@@ -118,9 +118,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               <li key={a.id} className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 border-b border-line py-5 lg:grid-cols-[6.5rem_1.1fr_1fr_auto] lg:items-center lg:gap-x-8">
                 <div className="font-display text-[1.75rem] leading-tight tracking-[-0.01em]">{bakuHhmm(a.startsAt)}</div>
                 <div className="min-w-0">
-                  <div className="font-medium">{a.customerName || formatAzPhone(a.customerPhone)}</div>
+                  <div className="font-semibold">{a.customerName || formatAzPhone(a.customerPhone)}</div>
                   {a.customerName && <a href={`tel:${a.customerPhone}`} className="text-[15px] text-muted transition-colors duration-300 hover:text-accent">{formatAzPhone(a.customerPhone)}</a>}
-                  {flagged.has(a.customerPhone) && <div className="text-sm font-medium text-bad">{t.dash.flagged}</div>}
+                  {flagged.has(a.customerPhone) && <div className="text-sm font-semibold text-bad">{t.dash.flagged}</div>}
                 </div>
                 <div className="col-start-2 text-[15px] lg:col-start-auto">
                   <div>{serviceName}, {formatAzn(a.price + a.homeVisitFee)}</div>
@@ -130,7 +130,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                   </div>
                   {a.atHome && (
                     <div className="mt-2">
-                      <span className="font-medium text-accent">{t.dash.homeVisit}</span>
+                      <span className="font-semibold text-accent">{t.dash.homeVisit}</span>
                       <span className="block break-words">{a.homeAddress}</span>
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.homeAddress}, ${regionName(shop.city, "az")}, Azərbaycan`)}`}
@@ -152,7 +152,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                     </>
                   ) : (
                     <>
-                      <span className={`text-sm font-medium ${a.status === "completed" ? "text-ok" : a.status === "no_show" ? "text-bad" : "text-warn"}`}>{t.status[a.status]}</span>
+                      <span className={`text-sm font-semibold ${a.status === "completed" ? "text-ok" : a.status === "no_show" ? "text-bad" : "text-warn"}`}>{t.status[a.status]}</span>
                       {a.status !== "pending_payment" && <StatusButton id={a.id} date={date} status="booked" label={t.dash.undo} quiet />}
                     </>
                   )}
