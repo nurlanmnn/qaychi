@@ -106,6 +106,9 @@ const az = {
   },
   booking: {
     sentence: { barber: ", {x} ilə", anyBarber: ", istənilən bərbər ilə", date: ", {x}", time: " saat {x}", home: ", evinizdə" },
+    startWith: "Əvvəlcə nəyi seçirsiniz?",
+    startService: "Xidmət",
+    startBarber: "Bərbər",
     chooseService: "Xidməti seçin",
     chooseBarber: "Bərbəri seçin",
     anyBarber: "Fərqi yoxdur",

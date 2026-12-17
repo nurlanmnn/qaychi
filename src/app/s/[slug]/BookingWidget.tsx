@@ -16,7 +16,7 @@ type Barber = { id: number; name: string; homeVisits: boolean };
 
 const DAYS_SHOWN = 14;
 
-type StepId = "barber" | "date" | "details";
+type StepId = "service" | "barber" | "date" | "details";
 
 export function BookingWidget(props: {
   t: Dict;
@@ -36,6 +36,9 @@ export function BookingWidget(props: {
   const barbers = atHome ? props.barbers.filter((b) => b.homeVisits) : props.barbers;
   const [serviceId, setServiceId] = useState<number | null>(services.length === 1 ? services[0].id : null);
   const [barberId, setBarberId] = useState<number | null | undefined>(barbers.length === 1 ? barbers[0].id : undefined);
+  // Customers can start with the service or with the barber they like. With one barber there is nothing to choose.
+  const [order, setOrder] = useState<"service" | "barber">("service");
+  const barberFirst = order === "barber" && barbers.length > 1;
   const days = useMemo(
     () => Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).filter((d) => !closedWeekdays.includes(weekdayOf(d))),
     [today, closedWeekdays],
@@ -77,7 +80,7 @@ export function BookingWidget(props: {
   };
   const pickBarber = (id: number | null) => {
     setBarberId(id);
-    setGoal({ step: "date" });
+    setGoal({ step: serviceId == null ? "service" : "date" });
   };
   const pickDate = (d: string) => {
     setDate(d);
@@ -145,6 +148,55 @@ export function BookingWidget(props: {
     );
   }
 
+  const serviceStep = (
+    <Step id="service" title={t.booking.chooseService}>
+      <div className="grid gap-2" role="radiogroup" aria-label={t.booking.chooseService}>
+        {services.map((s) => {
+          const on = s.id === serviceId;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => pickService(s.id)}
+              className={`press group flex w-full items-center gap-4 rounded-2xl border-2 px-4 py-3.5 text-left transition-colors ${on ? "border-accent bg-accent-soft" : "border-line hover:border-edge"}`}
+            >
+              <span className="flex-1">
+                <span className={`block font-bold ${on ? "text-accent" : ""}`}>{s.name}</span>
+                <span className="mt-0.5 block text-sm text-muted">{s.durationMin} {t.common.minutes}</span>
+              </span>
+              <span className="font-bold tabular-nums">{formatAzn(s.price)}</span>
+              <span
+                aria-hidden
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300 ${on ? "border-accent bg-accent text-paper" : "border-edge text-transparent"}`}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Step>
+  );
+  const barberStep = (
+    <Step id="barber" title={t.booking.chooseBarber}>
+      {atHome && props.barbers.length > barbers.length && <p className="mb-3 text-sm text-muted">{t.booking.homeBarbersOnly}</p>}
+      <div className="flex flex-wrap gap-2">
+        {barbers.length > 1 && (
+          <button type="button" onClick={() => pickBarber(null)} aria-pressed={barberId === null} className={`chip ${barberId === null ? "chip-on" : ""}`}>
+            {t.booking.anyBarber}
+          </button>
+        )}
+        {barbers.map((b) => (
+          <button key={b.id} type="button" onClick={() => pickBarber(b.id)} aria-pressed={barberId === b.id} className={`chip ${barberId === b.id ? "chip-on" : ""}`}>
+            {b.name}
+          </button>
+        ))}
+      </div>
+    </Step>
+  );
+
   const barberName = barbers.find((b) => b.id === barberId)?.name;
   const say = t.booking.sentence;
   const fee = atHome && home ? home.fee : 0;
@@ -192,52 +244,35 @@ export function BookingWidget(props: {
         </Step>
       )}
 
-      <Step title={t.booking.chooseService}>
-        <div className="grid gap-2" role="radiogroup" aria-label={t.booking.chooseService}>
-          {services.map((s) => {
-            const on = s.id === serviceId;
-            return (
+      {barbers.length > 1 && (
+        <Step title={t.booking.startWith}>
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-wash p-1" role="radiogroup" aria-label={t.booking.startWith}>
+            {(["service", "barber"] as const).map((o) => (
               <button
-                key={s.id}
+                key={o}
                 type="button"
                 role="radio"
-                aria-checked={on}
-                onClick={() => pickService(s.id)}
-                className={`press group flex w-full items-center gap-4 rounded-2xl border-2 px-4 py-3.5 text-left transition-colors ${on ? "border-accent bg-accent-soft" : "border-line hover:border-edge"}`}
+                aria-checked={order === o}
+                onClick={() => setOrder(o)}
+                className={`press min-h-11 rounded-xl px-3 text-[15px] font-bold transition-colors ${order === o ? "bg-card text-accent shadow-sm" : "text-muted hover:text-ink"}`}
               >
-                <span className="flex-1">
-                  <span className={`block font-bold ${on ? "text-accent" : ""}`}>{s.name}</span>
-                  <span className="mt-0.5 block text-sm text-muted">{s.durationMin} {t.common.minutes}</span>
-                </span>
-                <span className="font-bold tabular-nums">{formatAzn(s.price)}</span>
-                <span
-                  aria-hidden
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300 ${on ? "border-accent bg-accent text-paper" : "border-edge text-transparent"}`}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </Step>
-
-      {service && (
-        <Step id="barber" title={t.booking.chooseBarber}>
-          {atHome && props.barbers.length > barbers.length && <p className="mb-3 text-sm text-muted">{t.booking.homeBarbersOnly}</p>}
-          <div className="flex flex-wrap gap-2">
-            {barbers.length > 1 && (
-              <button type="button" onClick={() => pickBarber(null)} aria-pressed={barberId === null} className={`chip ${barberId === null ? "chip-on" : ""}`}>
-                {t.booking.anyBarber}
-              </button>
-            )}
-            {barbers.map((b) => (
-              <button key={b.id} type="button" onClick={() => pickBarber(b.id)} aria-pressed={barberId === b.id} className={`chip ${barberId === b.id ? "chip-on" : ""}`}>
-                {b.name}
+                {o === "service" ? t.booking.startService : t.booking.startBarber}
               </button>
             ))}
           </div>
         </Step>
+      )}
+
+      {barberFirst ? (
+        <>
+          {barberStep}
+          {barberId !== undefined && serviceStep}
+        </>
+      ) : (
+        <>
+          {serviceStep}
+          {service && barberStep}
+        </>
       )}
 
       {service && barberId !== undefined && (

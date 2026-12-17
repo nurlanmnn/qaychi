@@ -108,6 +108,9 @@ const ru: Dict = {
   },
   booking: {
     sentence: { barber: ", барбер {x}", anyBarber: ", любой барбер", date: ", {x}", time: " в {x}", home: ", у вас дома" },
+    startWith: "Что выбрать сначала?",
+    startService: "Услугу",
+    startBarber: "Барбера",
     chooseService: "Выберите услугу",
     chooseBarber: "Выберите барбера",
     anyBarber: "Любой барбер",

@@ -108,6 +108,9 @@ const en: Dict = {
   },
   booking: {
     sentence: { barber: " with {x}", anyBarber: " with any barber", date: ", {x}", time: " at {x}", home: ", at your home" },
+    startWith: "What do you want to pick first?",
+    startService: "Service",
+    startBarber: "Barber",
     chooseService: "Choose a service",
     chooseBarber: "Choose a barber",
     anyBarber: "Any barber",
