@@ -35,6 +35,18 @@ npm test          # unit tests for phone numbers, slots, deposits, Baku time
 npm run lint
 ```
 
+## Demo data
+
+`npm run db:demo` fills `DATABASE_URL` with clearly fake data: 25 barbershops in Baku and 10 other cities (Azerbaijani, Russian and English names), 62 barbers, about 790 customers and roughly 9,000 bookings from 3 weeks ago to 2 weeks ahead, with no-shows, deposits and home visits. Run it again to refresh the dates; `npm run db:demo -- --remove` deletes it. Real shops are never touched: demo rows use ids 900000–900999 and phones `+994 50 000 xx xx`.
+
+With `DEV_SHOW_OTP=1` you can log in as:
+
+- an owner: `50 000 00 01` (Kral Bərbər) … `50 000 00 25`, one per shop in the order of `scripts/demo/build-seed.ts`
+- a barber: `50 000 01 01` (Elvin M. at Kral Bərbər) and up
+- a customer with past and upcoming bookings: `50 000 99 99`
+
+The data is defined in `scripts/demo/build-seed.ts`, which writes `scripts/demo/seed.sql` (also runnable in the Supabase SQL editor).
+
 ## Maps
 
 Owners place their shop on a map in Settings (find the address, use the phone's location, or tap and drag the pin). The shop page then shows the map with Google Maps, Waze and Yandex Maps directions.
