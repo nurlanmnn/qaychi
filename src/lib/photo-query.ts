@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { photoUrl } from "./storage";
 import { fullFile, thumbFile } from "./photos";
@@ -30,22 +30,15 @@ export function coverOf(path: string | null) {
 
 /**
  * Thumbnails for the shop cards on the home page: the shop's own cover photo,
- * or, when it has none yet, its newest work photo.
+ * or, when it has none yet, its newest work photo. One query, so the home page
+ * never needs more pooled connections than it has.
  */
 export async function coverThumbs(shopIds: number[]): Promise<Map<number, string>> {
   if (shopIds.length === 0) return new Map();
-  const [covers, latest] = await Promise.all([
-    db
-      .select({ id: schema.shops.id, path: schema.shops.coverPath })
-      .from(schema.shops)
-      .where(and(inArray(schema.shops.id, shopIds), isNotNull(schema.shops.coverPath))),
-    db
-      .selectDistinctOn([schema.workPhotos.shopId], { shopId: schema.workPhotos.shopId, path: schema.workPhotos.path })
-      .from(schema.workPhotos)
-      .where(inArray(schema.workPhotos.shopId, shopIds))
-      .orderBy(schema.workPhotos.shopId, desc(schema.workPhotos.createdAt), desc(schema.workPhotos.id)),
-  ]);
-  const out = new Map(latest.map((r) => [r.shopId, photoUrl(thumbFile(r.path))]));
-  for (const c of covers) if (c.path) out.set(c.id, photoUrl(thumbFile(c.path)));
-  return out;
+  const latest = sql<string | null>`(select ${schema.workPhotos.path} from ${schema.workPhotos} where ${schema.workPhotos.shopId} = ${schema.shops.id} order by ${schema.workPhotos.createdAt} desc, ${schema.workPhotos.id} desc limit 1)`;
+  const rows = await db
+    .select({ id: schema.shops.id, path: sql<string | null>`coalesce(${schema.shops.coverPath}, ${latest})` })
+    .from(schema.shops)
+    .where(inArray(schema.shops.id, shopIds));
+  return new Map(rows.flatMap((r) => (r.path ? [[r.id, photoUrl(thumbFile(r.path))] as const] : [])));
 }
