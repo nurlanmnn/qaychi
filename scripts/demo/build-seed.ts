@@ -197,18 +197,17 @@ SHOPS.forEach((s, i) => {
   });
 });
 
-// Customers: name, phone, city.
-const customers: string[] = [];
-let cn = 0;
-for (const [city, n] of CUSTOMER_CITIES) {
-  for (let k = 0; k < n; k++) {
-    cn++;
-    const name = `${pick(FIRST)} ${INITIALS[Math.floor(rand() * INITIALS.length)]}.`;
-    customers.push(`(${cn}, ${q(name)}, ${q(`+99450000${pad(1000 + cn, 4)}`)}, ${q(city)})`); // +994 50 000 10 01 …
-  }
-}
-// One customer to log in as and look around: +994 50 000 99 99.
-customers.push(`(0, 'Demo Müştəri', '+994500009999', 'baku')`);
+// Customers are generated in SQL from the name lists, so seed.sql stays small.
+let total = 0;
+const cityCase = CUSTOMER_CITIES.map(([city, n]) => `WHEN n <= ${(total += n)} THEN ${q(city)}`).join(" ");
+const customersSql = `INSERT INTO demo_customers
+SELECT n,
+  (ARRAY[${FIRST.map(q).join(",")}])[1 + (n * 37) % ${FIRST.length}] || ' ' || substr(${q(INITIALS)}, 1 + (n * 13) % ${INITIALS.length}, 1) || '.',
+  '+99450000' || lpad((1000 + n)::text, 4, '0'),
+  CASE ${cityCase} END
+FROM generate_series(1, ${total}) AS n;
+-- One customer to log in as and look around: +994 50 000 99 99.
+INSERT INTO demo_customers VALUES (0, 'Demo Müştəri', '+994500009999', 'baku');`;
 
 // A few home visits in the coming days, placed before the grid fills the day.
 SHOPS.forEach((s, i) => {
@@ -236,8 +235,7 @@ INSERT INTO working_hours (shop_id, weekday, open_min, close_min, closed) VALUES
 ${hourRows.join(",\n")};
 
 CREATE TEMP TABLE demo_customers (n int, name text, phone text, city text) ON COMMIT DROP;
-INSERT INTO demo_customers VALUES
-${customers.join(",\n")};
+${customersSql}
 
 CREATE TEMP TABLE demo_today ON COMMIT DROP AS SELECT (now() AT TIME ZONE 'Asia/Baku')::date AS d;
 
@@ -378,4 +376,4 @@ writeFileSync(
   path.join(dir, "remove.sql"),
   `-- Removes the Qaychi demo data (ids 900000-900999, phones +994 50 000 xx xx). Real shops are untouched.\nBEGIN;\n${REMOVE_SQL()}\nCOMMIT;\n`,
 );
-console.log(`seed.sql: ${SHOPS.length} shops, ${barberRows.length} barbers, ${serviceRows.length} services, ${customers.length} customers`);
+console.log(`seed.sql: ${SHOPS.length} shops, ${barberRows.length} barbers, ${serviceRows.length} services, ${total + 1} customers`);
