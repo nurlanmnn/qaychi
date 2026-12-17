@@ -29,7 +29,7 @@ export function LanguageSwitcher({ current }: { current: Locale }) {
               router.refresh();
             })
           }
-          className={`min-h-10 transition-colors duration-300 ${l === shown ? "font-medium text-accent" : "text-muted hover:text-ink"}`}
+          className={`min-h-10 transition-colors duration-300 ${l === shown ? "font-semibold text-accent" : "text-muted hover:text-ink"}`}
           aria-pressed={l === shown}
         >
           {LOCALE_LABELS[l]}

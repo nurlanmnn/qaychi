@@ -129,7 +129,7 @@ export function BookingWidget(props: {
       <div ref={showResult} className="panel unveil p-6 sm:p-8" role="status">
         {done.payUrl ? (
           <>
-            <p className="font-display text-5xl leading-none tracking-[-0.02em] text-accent">{formatAzn(done.depositAmount)}</p>
+            <p className="font-display text-5xl leading-none text-accent">{formatAzn(done.depositAmount)}</p>
             <p className="mt-6 leading-relaxed">{fmt(t.booking.depositRequired, { amount: formatAzn(done.depositAmount) })}</p>
             <p className="mt-3 leading-relaxed text-muted">{t.booking.payWithin}</p>
             <Link href={done.payUrl} className="btn mt-7 w-full">{t.booking.payDeposit}</Link>
@@ -151,9 +151,9 @@ export function BookingWidget(props: {
   const confirmLabel = service ? `${t.booking.confirm}, ${formatAzn(service.price + fee)}` : t.booking.confirm;
 
   return (
-    <section ref={root} className="space-y-9 border-t border-line pt-8 lg:rounded-3xl lg:border lg:p-8" aria-label={t.shop.book}>
+    <section ref={root} className="panel space-y-8 p-5 pb-6 sm:p-7" aria-label={t.shop.book}>
       {/* The booking, written out as one sentence that grows with each choice. */}
-      <h2 className="font-display text-[2rem] leading-[1.3] tracking-[-0.01em] text-muted" aria-live="polite">
+      <h2 className="font-display text-[1.75rem] leading-[1.3] text-muted" aria-live="polite">
         {!service ? (
           t.shop.book
         ) : (
@@ -181,9 +181,9 @@ export function BookingWidget(props: {
                 role="radio"
                 aria-checked={atHome === h}
                 onClick={() => pickPlace(h)}
-                className={`press flex min-h-13 flex-col items-start justify-center rounded-xl border px-4 py-3 text-left text-[15px] ${atHome === h ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
+                className={`press flex min-h-13 flex-col items-start justify-center rounded-2xl border-2 px-4 py-3 text-left text-[15px] ${atHome === h ? "border-accent bg-accent-soft text-accent" : "border-line hover:border-edge"}`}
               >
-                <span className="font-medium">{h ? t.booking.atHome : t.booking.atShop}</span>
+                <span className="font-bold">{h ? t.booking.atHome : t.booking.atShop}</span>
                 {h && <span className="text-sm text-muted">+{formatAzn(home.fee)}</span>}
               </button>
             ))}
@@ -193,7 +193,7 @@ export function BookingWidget(props: {
       )}
 
       <Step title={t.booking.chooseService}>
-        <div className="border-t border-line" role="radiogroup" aria-label={t.booking.chooseService}>
+        <div className="grid gap-2" role="radiogroup" aria-label={t.booking.chooseService}>
           {services.map((s) => {
             const on = s.id === serviceId;
             return (
@@ -203,16 +203,16 @@ export function BookingWidget(props: {
                 role="radio"
                 aria-checked={on}
                 onClick={() => pickService(s.id)}
-                className="group flex w-full items-center gap-4 border-b border-line py-4 text-left"
+                className={`press group flex w-full items-center gap-4 rounded-2xl border-2 px-4 py-3.5 text-left transition-colors ${on ? "border-accent bg-accent-soft" : "border-line hover:border-edge"}`}
               >
                 <span className="flex-1">
-                  <span className={`block font-medium transition-colors duration-300 group-hover:text-accent ${on ? "text-accent" : ""}`}>{s.name}</span>
+                  <span className={`block font-bold ${on ? "text-accent" : ""}`}>{s.name}</span>
                   <span className="mt-0.5 block text-sm text-muted">{s.durationMin} {t.common.minutes}</span>
                 </span>
-                <span className="tabular-nums">{formatAzn(s.price)}</span>
+                <span className="font-bold tabular-nums">{formatAzn(s.price)}</span>
                 <span
                   aria-hidden
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ease-silk ${on ? "border-accent bg-accent text-white" : "border-edge text-transparent group-hover:border-accent"}`}
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300 ${on ? "border-accent bg-accent text-paper" : "border-edge text-transparent"}`}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </span>
@@ -242,17 +242,17 @@ export function BookingWidget(props: {
 
       {service && barberId !== undefined && (
         <Step id="date" title={t.booking.chooseDate}>
-          <div className="-mx-5 flex snap-x scroll-px-5 gap-1 overflow-x-auto px-5 py-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8">
+          <div className="-mx-5 flex snap-x scroll-px-5 gap-1.5 overflow-x-auto px-5 py-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8">
             {days.map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => pickDate(d)}
                 aria-pressed={d === date}
-                className={`press flex h-[3.75rem] w-[3.75rem] shrink-0 snap-start flex-col items-center justify-center rounded-full ${d === date ? "bg-accent text-white" : "hover:bg-wash"}`}
+                className={`press flex h-[3.75rem] w-[3.75rem] shrink-0 snap-start flex-col items-center justify-center rounded-2xl ${d === date ? "bg-accent text-paper" : "bg-wash hover:bg-accent-soft"}`}
               >
-                <span className={`text-xs ${d === date ? "" : "text-muted"}`}>{t.weekdaysShort[weekdayOf(d)]}</span>
-                <span className="text-lg font-medium leading-tight tabular-nums">{Number(d.slice(8))}</span>
+                <span className={`text-xs font-semibold ${d === date ? "text-on-accent" : "text-muted"}`}>{t.weekdaysShort[weekdayOf(d)]}</span>
+                <span className="text-lg font-extrabold leading-tight tabular-nums">{Number(d.slice(8))}</span>
               </button>
             ))}
           </div>
@@ -261,7 +261,7 @@ export function BookingWidget(props: {
               // As tall as a full day of times, so the page can already scroll far enough.
               <div className="grid h-[19rem] grid-cols-4 content-start gap-2 overflow-hidden p-1" aria-hidden>
                 {Array.from({ length: 24 }, (_, i) => (
-                  <div key={i} className="h-11 animate-pulse rounded-full bg-wash motion-reduce:animate-none" />
+                  <div key={i} className="h-11 animate-pulse rounded-xl bg-wash motion-reduce:animate-none" />
                 ))}
               </div>
             ) : slots.length === 0 ? (
@@ -274,7 +274,7 @@ export function BookingWidget(props: {
                     type="button"
                     onClick={() => pickTime(m)}
                     aria-pressed={m === startMin}
-                    className={`press h-11 rounded-full text-[15px] tabular-nums ${m === startMin ? "bg-accent text-white" : "bg-wash hover:bg-accent-soft hover:text-accent"}`}
+                    className={`press h-11 rounded-xl text-[15px] font-bold tabular-nums ${m === startMin ? "bg-accent text-paper" : "bg-wash hover:bg-accent-soft hover:text-accent"}`}
                   >
                     {minutesToHhmm(m)}
                   </button>
@@ -357,7 +357,7 @@ function Said({ text, template = "{x}", plain, nowrap }: { text: string; templat
 function Step({ title, children, id }: { title: string; children: React.ReactNode; id?: StepId }) {
   return (
     <div data-step={id} className="unveil scroll-mt-[8vh]">
-      <h3 className="mb-3 font-medium">{title}</h3>
+      <h3 className="mb-3 font-bold">{title}</h3>
       {children}
     </div>
   );

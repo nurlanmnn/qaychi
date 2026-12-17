@@ -113,7 +113,7 @@ export function CitySelect({
       </button>
 
       {open && (
-        <div className="unfold absolute left-0 top-full z-20 mt-3 w-full min-w-72 sm:mt-4 overflow-hidden rounded-3xl border border-edge bg-white text-left shadow-[0_24px_48px_-24px_rgb(67_11_34/0.35)]">
+        <div className="unfold absolute left-0 top-full z-20 mt-3 w-full min-w-72 sm:mt-4 overflow-hidden rounded-3xl border border-line bg-card text-left shadow-[0_24px_48px_-24px_rgb(31_59_47/0.4)]">
           <div className="flex items-center gap-3 border-b border-line px-5 text-muted">
             <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="shrink-0">
               <circle cx="10.5" cy="10.5" r="6.5" />
@@ -156,7 +156,7 @@ export function CitySelect({
                   aria-selected={on}
                   onPointerMove={() => i !== active && setActive(i)}
                   onClick={() => choose(o)}
-                  className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 text-base ${i === active ? "bg-accent-soft" : ""} ${on ? "font-medium text-accent" : ""}`}
+                  className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 text-base ${i === active ? "bg-accent-soft" : ""} ${on ? "font-bold text-accent" : ""}`}
                 >
                   {o.label}
                   {on && (

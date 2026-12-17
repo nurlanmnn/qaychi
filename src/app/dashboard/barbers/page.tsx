@@ -27,7 +27,7 @@ export default async function BarbersPage({ searchParams }: PageProps<"/dashboar
             {barbers.map((b) => (
               <li key={b.id} className={`flex flex-wrap items-center justify-between gap-3 border-b border-line py-4`}>
                 <div>
-                  <div className={`font-medium ${b.active ? "" : "text-muted"}`}>{b.name}</div>
+                  <div className={`font-semibold ${b.active ? "" : "text-muted"}`}>{b.name}</div>
                   {b.phone && <div className="mt-0.5 text-[15px] text-muted">{formatAzPhone(b.phone)}</div>}
                 </div>
                 <div className="flex flex-wrap gap-2">

@@ -8,8 +8,19 @@ import { fmt } from "@/lib/i18n/format";
 import { distanceKm, inAzerbaijan } from "@/lib/geo";
 import { ShopsMap } from "./map/ShopsMap";
 
-export type ResultShop = { id: number; slug: string; name: string; place: string; lat: number | null; lng: number | null; price: string | null; homeVisits: boolean };
+export type ResultShop = { id: number; slug: string; name: string; place: string; lat: number | null; lng: number | null; price: string | null; homeVisits: boolean; photo: string | null; free: string[] };
 type Me = { lat: number; lng: number };
+
+// Shops without a photo get their initials on one of these calm tiles.
+const TILES = ["bg-wash text-accent", "bg-accent-soft text-accent", "bg-accent text-brass", "bg-[#e9dcc4] text-accent"];
+const initials = (name: string) =>
+  name
+    .replace(/\(.*?\)/g, "")
+    .split(/\s+/)
+    .filter((w) => /^\p{L}/u.test(w))
+    .slice(0, 2)
+    .map((w) => w[0]!.toLocaleUpperCase())
+    .join("");
 
 // The chosen view lasts for the visit, so "back" from a shop returns to the map.
 const VIEW_KEY = "qaychi_view";
@@ -73,12 +84,14 @@ export function ShopResults({ t, locale, shops, emptyText }: { t: Dict; locale: 
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-[1.5rem] leading-tight sm:text-[1.625rem]">{t.home.results}</h2>
+        <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={nearMe}
           aria-pressed={!!me}
           disabled={locating}
-          className={`press inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-[15px] font-medium ${me ? "border-accent bg-accent text-white" : "border-edge bg-white hover:border-accent hover:text-accent"}`}
+          className={`press inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${me ? "bg-accent text-paper" : "bg-wash hover:text-accent"}`}
         >
           <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
@@ -86,26 +99,27 @@ export function ShopResults({ t, locale, shops, emptyText }: { t: Dict; locale: 
           </svg>
           {locating ? t.home.locating : t.home.nearMe}
         </button>
-        <div role="group" aria-label={t.home.view} className="inline-flex rounded-full border border-edge p-1">
+        <div role="group" aria-label={t.home.view} className="inline-flex gap-1">
           {(["list", "map"] as const).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => choose(v)}
-              className={`press min-h-9 rounded-full px-5 text-[15px] ${view === v ? "bg-accent text-white" : "text-ink hover:text-accent"}`}
+              className={`press min-h-10 rounded-xl px-4 text-[15px] font-semibold ${view === v ? "bg-accent text-paper" : "bg-wash text-ink hover:text-accent"}`}
             >
               {v === "list" ? t.home.list : t.home.map}
             </button>
           ))}
         </div>
+        </div>
       </div>
-      <p aria-live="polite" className={`mb-6 min-h-6 text-sm ${failed ? "text-bad" : "text-muted"}`}>
+      <p aria-live="polite" className={`mt-2 mb-4 text-sm empty:m-0 empty:h-3 ${failed ? "text-bad" : "text-muted"}`}>
         {failed ? t.home.noLocation : me ? t.home.nearestFirst : ""}
       </p>
 
       {rows.length === 0 ? (
-        <p className="border-t border-line pt-10 text-center text-muted">{emptyText}</p>
+        <p className="rounded-3xl bg-card px-6 py-12 text-center text-muted">{emptyText}</p>
       ) : view === "map" ? (
         <div>
           <ShopsMap
@@ -120,19 +134,36 @@ export function ShopResults({ t, locale, shops, emptyText }: { t: Dict; locale: 
           )}
         </div>
       ) : (
-        <ul className="directory grid sm:grid-cols-2 lg:grid-cols-3">
-          {rows.map((s) => (
+        <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {rows.map((s, i) => (
             <li key={s.id}>
-              <Link href={`/s/${s.slug}`} className="group block h-full py-7">
-                <span className="block font-display text-[1.625rem] font-medium leading-snug transition-colors duration-300 group-hover:text-accent">{s.name}</span>
-                <span className="mt-1.5 block text-[15px] text-muted">{s.place}</span>
-                {(s.price || s.km != null) && (
-                  <span className="mt-4 flex gap-4 text-[15px]">
-                    {s.price && <span className="font-medium text-accent">{s.price}</span>}
-                    {s.km != null && <span className="text-muted">{label(s.km)}</span>}
+              <Link href={`/s/${s.slug}`} className="group block">
+                {s.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={s.photo} alt="" loading="lazy" className="aspect-[2/1] w-full rounded-2xl sm:aspect-[16/10] object-cover transition-transform duration-500 ease-silk group-hover:scale-[1.02] motion-reduce:transition-none" />
+                ) : (
+                  <span aria-hidden className={`flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center rounded-2xl font-display text-[2.5rem] transition-transform duration-500 ease-silk group-hover:scale-[1.02] motion-reduce:transition-none ${TILES[i % TILES.length]}`}>
+                    {initials(s.name)}
                   </span>
                 )}
-                {s.homeVisits && <span className="mt-1 block text-[15px] text-muted">{t.shop.homeVisits}</span>}
+                <span className="mt-3 block text-[17px] font-bold leading-snug transition-colors duration-300 group-hover:text-accent">{s.name}</span>
+                <span className="mt-0.5 block truncate text-sm text-muted">{s.place}</span>
+                {(s.price || s.km != null) && (
+                  <span className="mt-0.5 block text-sm font-semibold">{[s.price, s.km != null ? label(s.km) : null].filter(Boolean).join(", ")}</span>
+                )}
+                <span className="mt-2.5 flex flex-wrap items-center gap-1.5 text-sm">
+                  {s.free.length > 0 ? (
+                    <>
+                      <span className="sr-only">{t.home.freeToday}:</span>
+                      {s.free.map((f, j) => (
+                        <span key={f} className={`rounded-lg border-[1.5px] px-2 py-1 font-bold tabular-nums ${j === 0 ? "border-accent" : "border-edge"}`}>{f}</span>
+                      ))}
+                    </>
+                  ) : (
+                    <span className="py-1 text-muted">{t.home.noneToday}</span>
+                  )}
+                  {s.homeVisits && <span className="ml-1 text-muted">{t.home.homeVisitsShort}</span>}
+                </span>
               </Link>
             </li>
           ))}

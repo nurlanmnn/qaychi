@@ -37,7 +37,7 @@ export default async function MyBookingsPage() {
         <div className="text-[15px] text-muted sm:mt-2">{formatDay(utcToBaku(r.a.startsAt).date, locale)}</div>
       </div>
       <div className="min-w-0">
-        <Link href={`/s/${r.shopSlug}`} className="font-medium transition-colors duration-300 hover:text-accent">{r.shopName}</Link>
+        <Link href={`/s/${r.shopSlug}`} className="font-semibold transition-colors duration-300 hover:text-accent">{r.shopName}</Link>
         <div className="mt-1 text-[15px] text-muted">{r.serviceName}, {r.barberName}, {formatAzn(r.a.price + r.a.homeVisitFee)}</div>
         {r.a.atHome && <div className="mt-1 break-words text-[15px] text-muted">{fmt(t.me.atHome, { address: r.a.homeAddress })}</div>}
         <StatusText status={r.a.status} label={t.status[r.a.status]} />
@@ -81,5 +81,5 @@ export default async function MyBookingsPage() {
 
 function StatusText({ status, label }: { status: string; label: string }) {
   const color = status === "completed" || status === "booked" ? "text-ok" : status === "no_show" ? "text-bad" : status === "pending_payment" ? "text-warn" : "text-muted";
-  return <div className={`mt-1 text-sm font-medium ${color}`}>{label}</div>;
+  return <div className={`mt-1 text-sm font-semibold ${color}`}>{label}</div>;
 }

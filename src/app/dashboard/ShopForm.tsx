@@ -114,7 +114,7 @@ export function ShopForm({
             {(["solo", "team"] as const).map((m) => (
               <label
                 key={m}
-                className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${team === m ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
+                className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${team === m ? "border-accent text-accent" : "border-line hover:border-edge"}`}
               >
                 <input type="radio" name="team" value={m} checked={team === m} onChange={() => setTeam(m)} className="h-4 w-4 accent-accent" />
                 {m === "solo" ? t.dash.soloAlone : t.dash.soloTeam}
@@ -140,7 +140,7 @@ export function ShopForm({
             {(["off", "fixed", "percent", "full"] as const).map((m) => (
               <label
                 key={m}
-                className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${mode === m ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
+                className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${mode === m ? "border-accent text-accent" : "border-line hover:border-edge"}`}
               >
                 <input type="radio" name="depositMode" value={m} checked={mode === m} onChange={() => setMode(m)} className="h-4 w-4 accent-accent" />
                 {t.dash.depositModes[m]}
@@ -163,7 +163,7 @@ export function ShopForm({
           <p aria-hidden className="section-title">{t.dash.homeTitle}</p>
           <p className="mb-5 mt-2 max-w-prose text-[15px] leading-relaxed text-muted">{t.dash.homeText}</p>
           <label
-            className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent sm:max-w-sm ${home ? "border-accent text-accent" : "border-edge hover:border-accent"}`}
+            className={`press flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent sm:max-w-sm ${home ? "border-accent text-accent" : "border-line hover:border-edge"}`}
           >
             <input type="checkbox" name="homeVisits" checked={home} onChange={(e) => setHome(e.target.checked)} className="h-4 w-4 accent-accent" />
             {t.dash.homeOn}

@@ -1,29 +1,40 @@
 @import "tailwindcss";
 
 /*
- * Silk theme: white ground, burgundy accent, hairline rules instead of
- * shadows. Noto Serif Display carries names, dates and times from 22px up;
- * Onest does everything smaller. Both cover Azerbaijani and Russian.
+ * Salon theme: cream ground, bottle-green accent, warm white cards, a little
+ * brass for small marks on green. Manrope does everything; headings are its
+ * 800 weight. It covers Azerbaijani and Russian.
  */
 @theme inline {
-  --font-sans: var(--font-onest);
-  --font-display: var(--font-noto-serif-display);
-  --color-paper: #ffffff;
-  --color-wash: #f7f3f5;
-  --color-ink: #22141a;
-  --color-muted: #6f5d65;
-  --color-line: #e6dfe2;
-  --color-edge: #cfc3c9;
-  --color-accent: #5a1230;
-  --color-accent-dark: #430b22;
-  --color-accent-soft: #f6ebf0;
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-manrope);
+  --color-paper: #f4efe6;
+  --color-card: #fffdf8;
+  --color-wash: #ebe4d7;
+  --color-ink: #1b231f;
+  --color-muted: #5b675f;
+  --color-line: #e3dacb;
+  --color-edge: #cdc3b1;
+  --color-accent: #1f3b2f;
+  --color-accent-dark: #142a20;
+  --color-accent-soft: #e3ebe4;
+  --color-accent-2: #2c4a3d;
+  --color-brass: #d8c39d;
+  --color-on-accent: #c9d3cc;
   --color-ok: #2c6a4a;
-  --color-ok-soft: #e9f3ed;
+  --color-ok-soft: #e4f0e8;
   --color-warn: #7d4a00;
-  --color-warn-soft: #fbf1df;
+  --color-warn-soft: #f8ecd6;
   --color-bad: #a8321f;
-  --color-bad-soft: #fbeeeb;
+  --color-bad-soft: #f8e9e4;
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Display text is always Manrope's heaviest cut, set tight. Unlayered on purpose,
+   so a stray font-medium on a heading cannot thin it. */
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 html {
@@ -41,7 +52,7 @@ body {
 
 ::selection {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-paper);
 }
 
 @layer base {
@@ -67,63 +78,40 @@ body {
 
 @layer components {
   .btn {
-    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 text-center text-[15px] font-medium text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40;
+    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-7 py-3 text-center text-[15px] font-bold text-paper hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-ghost {
-    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-edge bg-white px-7 py-3 text-center text-[15px] font-medium text-ink hover:border-accent hover:text-accent disabled:opacity-40;
+    @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-edge bg-card px-7 py-3 text-center text-[15px] font-bold text-ink hover:border-accent hover:text-accent disabled:opacity-40;
   }
   .btn-sm {
     @apply min-h-10 px-4 py-2 text-sm;
   }
   .input {
-    @apply w-full rounded-xl border border-edge bg-white px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-muted focus:border-accent focus:ring-3 focus:ring-accent/10;
+    @apply w-full rounded-xl border border-edge bg-card px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-muted focus:border-accent focus:ring-3 focus:ring-accent/10;
   }
   .label {
-    @apply mb-2 block text-sm font-medium;
+    @apply mb-2 block text-sm font-semibold;
   }
   .link {
     @apply text-accent underline decoration-accent/35 decoration-1 underline-offset-4 transition-colors duration-300 hover:decoration-accent;
   }
   .panel {
-    @apply rounded-3xl border border-line bg-white;
+    @apply rounded-3xl bg-card shadow-[0_1px_2px_rgb(31_59_47/0.06)];
   }
   .chip {
-    @apply press min-h-11 rounded-full border border-line bg-white px-4 py-2 text-[15px] text-ink hover:border-accent;
+    @apply press min-h-11 rounded-xl border-2 border-transparent bg-card px-4 py-2 text-[15px] font-semibold text-ink hover:border-edge;
   }
   .chip-on {
-    @apply border-accent bg-accent text-white;
+    @apply border-accent bg-accent text-paper hover:border-accent;
   }
   .title {
-    @apply font-display text-[2.125rem] leading-[1.15] tracking-[-0.015em] text-balance sm:text-[2.75rem];
+    @apply font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance sm:text-[2.5rem];
   }
   .section-title {
-    @apply font-display text-2xl leading-snug tracking-[-0.01em] sm:text-[1.75rem];
+    @apply font-display text-[1.375rem] leading-snug font-bold tracking-[-0.015em] sm:text-2xl;
   }
   .note {
     @apply rounded-xl px-4 py-3 text-sm leading-relaxed;
-  }
-}
-
-/* Shop directory: columns split by hairlines, however many shops there are. */
-.directory > li {
-  border-top: 1px solid var(--color-line);
-}
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-  .directory > li:nth-child(even) {
-    border-left: 1px solid var(--color-line);
-    padding-left: 1.5rem;
-  }
-  .directory > li:nth-child(odd) {
-    padding-right: 1.5rem;
-  }
-}
-@media (min-width: 64rem) {
-  .directory > li {
-    padding-right: 1.5rem;
-  }
-  .directory > li:not(:nth-child(3n + 1)) {
-    border-left: 1px solid var(--color-line);
-    padding-left: 1.5rem;
   }
 }
 
@@ -171,7 +159,7 @@ body {
   }
 }
 
-/* Maps: a hairline frame, the burgundy pin, and quiet MapLibre controls. */
+/* Maps: a hairline frame, the green pin, and quiet MapLibre controls. */
 .map-frame {
   position: relative;
   overflow: hidden;
@@ -191,7 +179,7 @@ body {
   border-radius: 9999px;
   background: var(--color-accent);
   border: 3px solid #fff;
-  box-shadow: 0 1px 4px rgb(34 20 26 / 0.35);
+  box-shadow: 0 1px 4px rgb(27 35 31 / 0.35);
 }
 .map-pin-tail {
   width: 2px;
@@ -211,7 +199,7 @@ body {
 .map-frame .maplibregl-cooperative-gesture-screen {
   font-family: var(--font-sans);
   font-size: 15px;
-  background: rgb(34 20 26 / 0.55);
+  background: rgb(27 35 31 / 0.55);
 }
 .map-pin.is-selected .map-pin-head {
   transform: scale(1.3);

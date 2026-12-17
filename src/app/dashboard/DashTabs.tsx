@@ -23,7 +23,7 @@ export function DashTabs({ tabs }: { tabs: { href: string; label: string }[] }) 
               key={tab.href}
               href={tab.href}
               aria-current={on ? "page" : undefined}
-              className={`-mb-px flex min-h-11 items-center whitespace-nowrap border-b text-[15px] transition-colors duration-300 focus-visible:-outline-offset-2 ${on ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:text-ink"}`}
+              className={`-mb-px flex min-h-11 items-center whitespace-nowrap border-b text-[15px] transition-colors duration-300 focus-visible:-outline-offset-2 ${on ? "border-accent font-semibold text-accent" : "border-transparent text-muted hover:text-ink"}`}
             >
               {tab.label}
             </Link>

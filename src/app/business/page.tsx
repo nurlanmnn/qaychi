@@ -39,17 +39,17 @@ export default async function BusinessPage() {
         ))}
       </ul>
 
-      <section className="rounded-3xl bg-accent p-8 text-white sm:p-12">
+      <section className="rounded-3xl bg-accent p-8 text-paper sm:p-12">
         <h2 className="font-display text-[1.75rem] leading-tight tracking-[-0.01em] sm:text-4xl">{t.business.stepsTitle}</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
           {t.business.steps.map((s, i) => (
             <li key={s} className="flex items-baseline gap-4 border-t border-white/25 pt-5 leading-relaxed">
-              <span className="font-display text-3xl leading-none">{i + 1}</span>
+              <span className="font-display text-3xl leading-none text-brass">{i + 1}</span>
               {s}
             </li>
           ))}
         </ol>
-        <Link href={start} className="btn mt-10 bg-white text-accent hover:bg-accent-soft">{loggedIn ? t.business.open : t.business.cta}</Link>
+        <Link href={start} className="btn mt-10 bg-brass text-accent hover:bg-paper">{loggedIn ? t.business.open : t.business.cta}</Link>
       </section>
     </div>
   );

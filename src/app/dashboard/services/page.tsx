@@ -18,7 +18,7 @@ export default async function ServicesPage({ searchParams }: PageProps<"/dashboa
         {services.map((s) => (
           <li key={s.id} className={`flex items-center justify-between gap-3 border-b border-line py-4`}>
             <div>
-              <div className={`font-medium ${s.active ? "" : "text-muted"}`}>{s.name}</div>
+              <div className={`font-semibold ${s.active ? "" : "text-muted"}`}>{s.name}</div>
               <div className="mt-0.5 text-[15px] text-muted">{s.durationMin} {t.common.minutes}, {formatAzn(s.price)}</div>
             </div>
             <form action={toggleServiceAction}>

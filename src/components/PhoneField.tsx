@@ -26,7 +26,7 @@ export function PhoneField({
   const [own, setOwn] = useState(() => formatAzPhoneInput(defaultValue ?? ""));
   const shown = value ?? own;
   return (
-    <div className="flex rounded-xl border border-edge bg-white transition-[border-color,box-shadow] duration-300 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/10">
+    <div className="flex rounded-2xl border border-edge bg-card transition-[border-color,box-shadow] duration-300 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/10">
       <span className="flex items-center pl-4 pr-1 text-base text-muted">+994</span>
       <input
         id={id}

@@ -62,23 +62,25 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
         <div className="-mt-3 mb-3 sm:-mt-5 sm:mb-4">
           <BackLink label={t.common.back} />
         </div>
-        <h1 className="font-display text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-balance sm:text-[3.5rem]">{shop.name}</h1>
-        <p className="mt-4 text-[17px] text-muted">
-          {pinned ? (
-            <a href="#location" className="hover:text-accent">{place}</a>
-          ) : (
-            place
-          )}
-        </p>
-        <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[17px]">
-          <span className={open ? "text-ok" : "text-muted"}>
-            {t.dash.today}: {open ? `${minutesToHhmm(todayHours.openMin)}–${minutesToHhmm(todayHours.closeMin)}` : t.shop.closed}
-          </span>
-          {shop.phone && <a href={`tel:${shop.phone}`} className="link">{formatAzPhone(shop.phone)}</a>}
-        </p>
+        <div className="rounded-[28px] bg-accent px-6 py-8 text-paper sm:px-10 sm:py-10">
+          <h1 className="font-display text-[2.25rem] leading-[1.06] text-balance sm:text-[3rem]">{shop.name}</h1>
+          <p className="mt-3 text-[17px] text-on-accent">
+            {pinned ? (
+              <a href="#location" className="underline decoration-on-accent/40 underline-offset-4 hover:text-paper">{place}</a>
+            ) : (
+              place
+            )}
+          </p>
+          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-semibold">
+            <span className={`rounded-xl px-3 py-1.5 ${open ? "bg-brass text-accent" : "bg-accent-2 text-on-accent"}`}>
+              {t.dash.today}: {open ? `${minutesToHhmm(todayHours.openMin)}–${minutesToHhmm(todayHours.closeMin)}` : t.shop.closed}
+            </span>
+            {shop.phone && <a href={`tel:${shop.phone}`} className="underline decoration-brass/60 underline-offset-4 hover:text-brass">{formatAzPhone(shop.phone)}</a>}
+          </p>
+        </div>
         {homeVisits && (
-          <div className="mt-6 max-w-prose border-l-2 border-accent pl-4">
-            <p className="font-medium">{t.shop.homeVisits}</p>
+          <div className="mt-6 max-w-prose rounded-2xl bg-card p-5">
+            <p className="font-bold">{t.shop.homeVisits}</p>
             <p className="mt-1 text-[15px] leading-relaxed text-muted">
               {fmt(t.shop.homeVisitsText, { fee: formatAzn(shop.homeVisitFee) })}
               {shop.homeVisitArea && <span className="block">{fmt(t.shop.homeArea, { area: shop.homeVisitArea })}</span>}
@@ -105,13 +107,13 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
           <section>
             <h2 className="section-title mb-4">{t.shop.services}</h2>
             {services.length === 0 ? (
-              <p className="border-t border-line pt-4 text-muted">{t.shop.noServices}</p>
+              <p className="rounded-3xl bg-card p-5 text-muted">{t.shop.noServices}</p>
             ) : (
-              <ul className="border-t border-line">
+              <ul className="rounded-3xl bg-card px-5">
                 {services.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-4 border-b border-line py-4">
+                  <li key={s.id} className="flex items-center justify-between gap-4 border-b border-line py-4 last:border-0">
                     <div>
-                      <div className="font-medium">{s.name}</div>
+                      <div className="font-semibold">{s.name}</div>
                       <div className="text-sm text-muted">{s.durationMin} {t.common.minutes}</div>
                     </div>
                     <div>{formatAzn(s.price)}</div>
@@ -129,18 +131,25 @@ export default async function ShopPage({ params }: PageProps<"/s/[slug]">) {
         {barbers.length > 0 && (
           <section>
             <h2 className="section-title">{t.shop.barbers}</h2>
-            <p className="mt-3 text-[17px] leading-relaxed">{barbers.map((b) => b.name).join(", ")}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {barbers.map((b) => (
+                <li key={b.id} className="flex items-center gap-2.5 rounded-2xl bg-card py-1.5 pl-1.5 pr-4 font-semibold">
+                  <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">{b.name.trim()[0]?.toLocaleUpperCase()}</span>
+                  {b.name}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
         <section className="max-w-md">
           <h2 className="section-title mb-4">{t.shop.hours}</h2>
-          <ul className="border-t border-line">
+          <ul className="rounded-3xl bg-card px-5">
             {t.weekdays.map((day, i) => {
               const h = hours.find((x) => x.weekday === i);
               const isToday = weekdayOf(bakuToday()) === i;
               return (
-                <li key={i} aria-current={isToday ? "date" : undefined} className={`flex justify-between border-b border-line py-3 ${isToday ? "font-medium text-accent" : ""}`}>
+                <li key={i} aria-current={isToday ? "date" : undefined} className={`flex justify-between border-b border-line py-3 last:border-0 ${isToday ? "font-bold text-accent" : ""}`}>
                   <span>{day}</span>
                   <span className={`tabular-nums ${!h || h.closed ? "font-normal text-muted" : ""}`}>
                     {!h || h.closed ? t.shop.closed : `${minutesToHhmm(h.openMin)} – ${minutesToHhmm(h.closeMin)}`}

@@ -26,7 +26,7 @@ export default async function HoursPage({ searchParams }: PageProps<"/dashboard/
         const h = hours.find((x) => x.weekday === i);
         return (
           <div key={i} role="group" aria-label={day} className={`${ROW} items-center border-b border-line py-4 sm:py-2.5`}>
-            <span className="max-sm:font-medium">{day}</span>
+            <span className="max-sm:font-semibold">{day}</span>
             <input type="time" step={900} name={`open-${i}`} defaultValue={minutesToHhmm(h?.openMin ?? 600)} aria-label={t.dash.open} className="input py-2 tabular-nums max-sm:row-start-2" />
             <input type="time" step={900} name={`close-${i}`} defaultValue={minutesToHhmm(h?.closeMin ?? 1200)} aria-label={t.dash.close} className="input py-2 tabular-nums max-sm:row-start-2" />
             <label className="flex min-h-10 cursor-pointer items-center justify-end gap-3 text-sm text-muted sm:justify-center">

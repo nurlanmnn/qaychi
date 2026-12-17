@@ -116,7 +116,7 @@ export function ShopsMap({ t, shops, me }: { t: Dict; shops: MapShop[]; me: { la
       {/* Inline style: MapLibre sets position: relative on its container. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} />
       {shop && (
-        <div key={shop.slug} className="unveil absolute inset-x-3 bottom-3 z-10 rounded-xl border border-line bg-white p-5 shadow-[0_8px_30px_rgb(34_20_26/0.14)] sm:inset-x-auto sm:left-4 sm:bottom-4 sm:w-88">
+        <div key={shop.slug} className="unveil absolute inset-x-3 bottom-3 z-10 rounded-xl border border-line bg-card p-5 shadow-[0_8px_30px_rgb(31_59_47/0.16)] sm:inset-x-auto sm:left-4 sm:bottom-4 sm:w-88">
           <button type="button" onClick={() => setSelected(null)} aria-label={t.home.closeCard} className="press absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full text-muted hover:text-accent">
             <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
@@ -124,7 +124,7 @@ export function ShopsMap({ t, shops, me }: { t: Dict; shops: MapShop[]; me: { la
           <p className="mt-1 text-[15px] text-muted">{shop.place}</p>
           {(shop.price || shop.distance) && (
             <p className="mt-3 flex gap-4 text-[15px]">
-              {shop.price && <span className="font-medium text-accent">{shop.price}</span>}
+              {shop.price && <span className="font-semibold text-accent">{shop.price}</span>}
               {shop.distance && <span className="text-muted">{shop.distance}</span>}
             </p>
           )}

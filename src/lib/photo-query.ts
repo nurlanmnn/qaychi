@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { photoUrl } from "./storage";
 import { fullFile, thumbFile } from "./photos";
@@ -21,4 +21,15 @@ export async function listPhotos(shopId: number, barberId?: number | null): Prom
     width: p.width,
     height: p.height,
   }));
+}
+
+/** Each shop's newest work photo as a thumbnail, for the shop cards on the home page. */
+export async function coverThumbs(shopIds: number[]): Promise<Map<number, string>> {
+  if (shopIds.length === 0) return new Map();
+  const rows = await db
+    .selectDistinctOn([schema.workPhotos.shopId], { shopId: schema.workPhotos.shopId, path: schema.workPhotos.path })
+    .from(schema.workPhotos)
+    .where(inArray(schema.workPhotos.shopId, shopIds))
+    .orderBy(schema.workPhotos.shopId, desc(schema.workPhotos.createdAt), desc(schema.workPhotos.id));
+  return new Map(rows.map((r) => [r.shopId, photoUrl(thumbFile(r.path))]));
 }
